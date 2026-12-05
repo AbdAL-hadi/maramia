@@ -3,6 +3,7 @@ import cors from 'cors'
 import { readConfig } from './config'
 import { menuRouter } from './routes/menu.routes'
 import { ordersRouter } from './routes/orders.routes'
+import { reservationRouter } from './routes/reservations.routes'
 export function createApp(config = readConfig()) {
   const app = express()
   app.disable('x-powered-by')
@@ -11,6 +12,7 @@ export function createApp(config = readConfig()) {
   app.get('/api/health', (_req, res) => { res.json({ status: 'ok', service: 'maramia-backend' }) })
   app.use('/api/menu', menuRouter())
   app.use('/api/orders', ordersRouter())
+  app.use('/api', reservationRouter())
   app.use((_req, res) => { res.status(404).json({ error: 'NOT_FOUND' }) })
   const handleError: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) { next(err); return }
