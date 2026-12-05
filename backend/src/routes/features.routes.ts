@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 import {z} from 'zod'
 import {tableRecommendation} from '../services/recommendations.service'
 import {tiers,rewards} from '../../../src/data/loyalty'
-import {requireAdmin} from '../middlewares/admin'
+import {requireStaff} from '../middlewares/admin'
 import {MemoryRepository} from '../repositories/memory'
 const preferences=z.object({occasion:z.enum(['casual','gathering','business','celebration']),guests:z.enum(['1','2','4','6']),food:z.enum(['traditional','vegetarian','grill','mezze']),atmosphere:z.enum(['main','family','terrace','private']),spend:z.enum(['light','balanced','generous'])}).strict()
 const eventSchema=z.object({type:z.enum(['menu_view','order_completed','reservation_completed','gift_generated','quiz_complete'])}).strict()
@@ -14,6 +14,7 @@ import type {createOrderService} from '../services/orders.service'
 import type {createReservationService} from '../services/reservations.service'
 export function featuresRouter(auth:ReturnType<typeof createAuthService>,loyalty:ReturnType<typeof createLoyaltyService>,orders:ReturnType<typeof createOrderService>,reservations:ReturnType<typeof createReservationService>){
  const router=Router()
+ const requireAdmin=requireStaff(auth,'manager','marketing')
  const gifts=new MemoryRepository<{id:string,valueAED:number,demo:true}>()
  const counts=new Map<string,number>()
  router.get('/loyalty/me',requireCustomer(auth),(_req,res)=>{res.json(loyalty.summary(res.locals.userId))})

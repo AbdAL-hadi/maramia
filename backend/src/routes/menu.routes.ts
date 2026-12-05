@@ -3,7 +3,7 @@ import {z} from 'zod'
 import {createMenuController} from '../controllers/menu.controller'
 import {createMenuService} from '../services/menu.service'
 import {createMenuRepository} from '../repositories/menu.repository'
-import {requireAdmin} from '../middlewares/admin'
+import {requireStaff} from '../middlewares/admin'
 const localized=z.object({ar:z.string().trim().min(1).max(200),en:z.string().trim().min(1).max(200)}).strict()
 const id=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100)
 const price=z.number().min(0).max(10000).refine(v=>Math.abs(v*100-Math.round(v*100))<1e-7)
@@ -15,7 +15,9 @@ const fields=z.object({
  dietaryTags:z.array(z.literal('vegetarian')).max(1),isSignature:z.boolean(),isFeatured:z.boolean(),available:z.boolean(),
  variants:z.array(z.object({id,name:localized,priceAED:price}).strict()).max(20).refine(v=>new Set(v.map(x=>x.id)).size===v.length)
 }).strict()
-export function menuRouter(repo=createMenuRepository()){
+import type {createAuthService} from '../services/auth.service'
+export function menuRouter(auth:ReturnType<typeof createAuthService>,repo=createMenuRepository()){
+ const requireAdmin=requireStaff(auth,'manager')
  const router=Router(), controller=createMenuController(createMenuService(repo))
  router.get('/',controller.list)
  router.get('/categories',controller.listCategories)

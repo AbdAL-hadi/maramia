@@ -1,12 +1,13 @@
 import {Router} from 'express'
 import {z} from 'zod'
 import {createReservationService,visitInput,bookingInput} from '../services/reservations.service'
-import {requireAdmin} from '../middlewares/admin'
+import {requireStaff} from '../middlewares/admin'
 import {requireCustomer} from '../middlewares/customer'
 import {createAuthService} from '../services/auth.service'
 export function reservationRouter(auth:ReturnType<typeof createAuthService>,service=createReservationService()){
  const router=Router()
  const customer=requireCustomer(auth)
+ const requireAdmin=requireStaff(auth,'manager','host')
  router.get('/tables',(_req,res)=>{res.json(service.tables())})
  router.get('/tables/availability',(req,res)=>{
  const parsed=z.object({date:z.string(),time:z.string().regex(/^\d+$/).transform(Number),guests:z.string().regex(/^\d+$/).transform(Number)}).strict().pipe(visitInput).safeParse(req.query)

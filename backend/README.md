@@ -1,35 +1,37 @@
 # Maramia backend — development prototype
 
-Node.js 22.12+; run in backend:
+Node.js 22.12+. From the repository root:
+
 ```sh
+cd backend
 npm install
 npm run typecheck
 npm test
 npm run dev
 ```
-Copy .env.example to .env if needed. Default port 8000. Set ADMIN_TOKEN to a random secret of at least 32 characters for admin requests; never expose it in the frontend. Use Authorization: Bearer <token>. No database, real payments or real customer information. Orders and bookings use random UUIDs as demo capability references; keep them private. Accounts and sessions are not yet linked to orders or bookings. All records disappear on restart; one process only. Do not deploy this as a production system.
 
-| Method | Route |
+Health: http://localhost:8000/api/health
+Swagger UI: http://localhost:8000/api/docs
+OpenAPI JSON: http://localhost:8000/api/docs/openapi.json
+
+Copy .env.example to .env. Set a random ADMIN_TOKEN (at least 32 characters) locally, never commit it or expose it in a browser. Bootstrap staff using POST /api/admin/staff with Authorization: Bearer <ADMIN_TOKEN> and email, password, role. Staff log in via POST /api/auth/login and use their session token. Public registration always creates a customer. Bootstrap token also permits emergency administrative access; only bootstrap may create or disable staff. Disabling a staff account revokes its sessions.
+
+| Role | Permissions |
 |---|---|
-| GET | /api/health |
-| GET | /api/menu, /api/menu/categories, /api/menu/:id |
-| POST | /api/orders/quote, /api/orders |
-| GET | /api/orders/:id, /api/orders (admin) |
-| PATCH | /api/orders/:id/status (admin), /api/orders/:id/cancel |
-| GET | /api/tables, /api/tables/availability?date=YYYY-MM-DD&time=720&guests=2 |
-| POST | /api/reservations |
-| GET | /api/reservations/:id, /api/reservations (admin) |
-| PATCH, DELETE | /api/reservations/:id |
-| POST | /api/auth/register, /api/auth/login, /api/auth/logout |
-| GET | /api/auth/me |
-| GET | /api/loyalty/rewards |
-| POST | /api/recommendations, /api/gift-cards, /api/analytics/events |
-| GET | /api/analytics/summary (admin) |
+| customer | Own orders, reservations, points |
+| manager | Menu CRUD, all orders and reservations, analytics, list staff |
+| kitchen | List orders and update order status |
+| host | List reservations |
+| marketing | Analytics summary |
 
-Menu filters: category, search, vegetarian, sort. Order example: {"items":[{"itemId":"hummus","quantity":2}],"fulfillment":{"mode":"pickup","slot":"earliest"}}. All order amounts are fils. Reservation example: {"date":"YYYY-MM-DD","time":720,"guests":2,"tableId":"T01"}. Times are Dubai wall-clock minutes; existing demo holds apply. Gift cards are mock references only. Analytics counts are unverified client events. Loyalty ledger and redemption are not implemented. Menu writes deferred pending admin integration.
+Swagger documents the API routes, schemas, authentication and request examples. Use the Authorize control with a session token. Orders use fils; menu prices use AED. POST /api/orders accepts optional rewardId (cannot combine with promoCode); reward redemption occurs only on creation, not quote. Completed orders award points once, cancelled orders restore redeemed points. Reservation times are Dubai wall-clock minutes; demo table holds apply. Client analytics events are unverified, server-derived counts are separate. Gift cards and payment labels are simulated. Recommendations still use original catalogue rules, not a trained AI model.
 
-## Frontend
-From the repository root, set VITE_API_URL=http://localhost:8000 in .env.local and run npm run dev. MenuPage fetches the catalogue and falls back to the original local catalogue if unavailable. Other pages still use browser-local flows; they must be migrated separately. Without VITE_API_URL the original frontend behavior is preserved. Existing Vercel static deployment does not host Express.
+## Security and limits
+
+Session tokens are random, hashed in memory and expire after eight hours. Passwords use salted scrypt. API and login rate limits are per process/IP, request bodies limited to 32 KB, CORS allowlisted, security headers applied. Customer ownership is enforced for orders and bookings. Use demo data only: no database, email verification, password reset, real payments, distributed rate limiting, production audit logging or persistence. All state resets on restart; run a single instance. No production deployment.
+
+Frontend integration is intentionally unchanged. Existing Vercel deployment is static and does not host this Express server.
 
 ## Verification
-Tests are included but must be run before release. Root frontend: npm ci && npm run build. Backend: commands above. No database migration yet.
+
+Run npm run typecheck and npm test in backend. GitHub Actions runs both on backend changes. Tests cover core flows, ownership, role isolation, menu pricing, points, analytics and documentation. This is a development prototype, not a production security certification.

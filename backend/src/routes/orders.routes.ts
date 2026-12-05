@@ -1,12 +1,13 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { createOrderService, orderInput, stages } from '../services/orders.service'
-import { requireAdmin } from '../middlewares/admin'
+import { requireStaff } from '../middlewares/admin'
 import {requireCustomer} from '../middlewares/customer'
 import {createAuthService} from '../services/auth.service'
 export function ordersRouter(auth:ReturnType<typeof createAuthService>,service=createOrderService()){
  const router=Router()
  const customer=requireCustomer(auth)
+ const requireAdmin=requireStaff(auth,'manager','kitchen')
  router.post('/quote',(req,res)=>{const input=orderInput.safeParse(req.body);if(!input.success){res.status(400).json({error:'INVALID_ORDER'});return}try{res.json(service.quote(input.data))}catch(e){res.status(400).json({error:e instanceof Error?e.message:'INVALID_ORDER'})}})
  router.post('/',customer,(req,res)=>{const input=orderInput.safeParse(req.body);if(!input.success){res.status(400).json({error:'INVALID_ORDER'});return}try{res.status(201).json(service.create(input.data,res.locals.userId))}catch(e){res.status(400).json({error:e instanceof Error?e.message:'INVALID_ORDER'})}})
  router.get('/',requireAdmin,(_req,res)=>{res.json(service.list())})
