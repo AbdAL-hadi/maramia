@@ -9,11 +9,15 @@ import { featuresRouter } from './routes/features.routes'
 import { createAuthService } from './services/auth.service'
 import {createMenuRepository} from './repositories/menu.repository'
 import {createOrderService} from './services/orders.service'
+import {createLoyaltyService} from './services/loyalty.service'
+import {createReservationService} from './services/reservations.service'
 export function createApp(config = readConfig()) {
   const app = express()
   const auth = createAuthService()
   const menu = createMenuRepository()
-  const orders = createOrderService(menu)
+  const loyalty = createLoyaltyService()
+  const orders = createOrderService(menu,loyalty)
+  const reservations = createReservationService()
   app.disable('x-powered-by')
   app.use(cors({ origin: config.origins }))
   app.use(express.json({ limit: '32kb' }))
@@ -21,8 +25,8 @@ export function createApp(config = readConfig()) {
   app.use('/api/menu', menuRouter(menu))
   app.use('/api/auth', authRouter(auth))
   app.use('/api/orders', ordersRouter(auth,orders))
-  app.use('/api', reservationRouter(auth))
-  app.use('/api', featuresRouter())
+  app.use('/api', reservationRouter(auth,reservations))
+  app.use('/api', featuresRouter(auth,loyalty,orders,reservations))
   app.use((_req, res) => { res.status(404).json({ error: 'NOT_FOUND' }) })
   const handleError: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) { next(err); return }
