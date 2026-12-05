@@ -5,6 +5,7 @@ import { menuRouter } from './routes/menu.routes'
 import { ordersRouter } from './routes/orders.routes'
 import { reservationRouter } from './routes/reservations.routes'
 import { authRouter } from './routes/auth.routes'
+import { featuresRouter } from './routes/features.routes'
 export function createApp(config = readConfig()) {
   const app = express()
   app.disable('x-powered-by')
@@ -15,6 +16,7 @@ export function createApp(config = readConfig()) {
   app.use('/api/auth', authRouter())
   app.use('/api/orders', ordersRouter())
   app.use('/api', reservationRouter())
+  app.use('/api', featuresRouter())
   app.use((_req, res) => { res.status(404).json({ error: 'NOT_FOUND' }) })
   const handleError: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) { next(err); return }
