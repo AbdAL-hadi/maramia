@@ -13,7 +13,7 @@ export function featuresRouter(){
  const counts=new Map<string,number>()
  router.get('/loyalty/rewards',(_req,res)=>{res.json({tiers,rewards})})
  router.post('/recommendations',(req,res)=>{const p=preferences.safeParse(req.body);if(!p.success){res.status(400).json({error:'INVALID_PREFERENCES'});return}res.json(tableRecommendation(p.data))})
- router.post('/gift-cards',(req,res)=>{const p=z.object({valueAED:z.number().int().min(50).max(500)}).strict().safeParse(req.body);if(!p.success){res.status(400).json({error:'INVALID_VALUE'});return}if(gifts.size>=10000){res.status(503).json({error:'CAPACITY'});return}res.status(201).json(gifts.save({id:randomUUID(),valueAED:p.data.valueAED,demo:true}))})
+ router.post('/gift-cards',(req,res)=>{const p=z.object({valueAED:z.number().refine(value => [50,100,200,500].includes(value))}).strict().safeParse(req.body);if(!p.success){res.status(400).json({error:'INVALID_VALUE'});return}if(gifts.size>=10000){res.status(503).json({error:'CAPACITY'});return}res.status(201).json(gifts.save({id:randomUUID(),valueAED:p.data.valueAED,demo:true}))})
  router.post('/analytics/events',(req,res)=>{const p=eventSchema.safeParse(req.body);if(!p.success){res.status(400).json({error:'INVALID_EVENT'});return}counts.set(p.data.type,(counts.get(p.data.type)??0)+1);res.sendStatus(204)})
  router.get('/analytics/summary',requireAdmin,(_req,res)=>{res.json({demo:true,unverifiedClientEvents:Object.fromEntries(counts)})})
  return router
