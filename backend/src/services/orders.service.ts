@@ -22,12 +22,12 @@ export function quoteOrder(input:z.infer<typeof orderInput>) {
   if(input.promoCode && getPromotion(input.promoCode,subtotal).status!=='applied') throw new Error('INVALID_PROMOTION')
   return {items,mode:f.mode,payment:input.payment,window:service.window,amounts:calculateAmounts(subtotal,f,input.promoCode),currency:'AED',amountUnit:'fils'}
 }
-type Order=ReturnType<typeof quoteOrder> & {id:string,status:typeof stages[number],createdAt:string}
+type Order=ReturnType<typeof quoteOrder> & {id:string,status:typeof stages[number],createdAt:string,ownerId:string}
 export function createOrderService(){
   const repo=new MemoryRepository<Order>()
   return {
     quote:quoteOrder,
-    create(input:z.infer<typeof orderInput>){if(repo.size>=10000)throw new Error('CAPACITY');return repo.save({...quoteOrder(input),id:randomUUID(),status:'pending',createdAt:new Date().toISOString()})},
+    create(input:z.infer<typeof orderInput>,ownerId='test'){if(repo.size>=10000)throw new Error('CAPACITY');return repo.save({...quoteOrder(input),id:randomUUID(),ownerId,status:'pending',createdAt:new Date().toISOString()})},
     get:(id:string)=>repo.get(id),list:()=>repo.list(),
     transition(id:string,status:Order['status']){
       const order=repo.get(id);if(!order)return undefined
