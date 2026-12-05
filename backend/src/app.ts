@@ -7,16 +7,20 @@ import { reservationRouter } from './routes/reservations.routes'
 import { authRouter } from './routes/auth.routes'
 import { featuresRouter } from './routes/features.routes'
 import { createAuthService } from './services/auth.service'
+import {createMenuRepository} from './repositories/menu.repository'
+import {createOrderService} from './services/orders.service'
 export function createApp(config = readConfig()) {
   const app = express()
   const auth = createAuthService()
+  const menu = createMenuRepository()
+  const orders = createOrderService(menu)
   app.disable('x-powered-by')
   app.use(cors({ origin: config.origins }))
   app.use(express.json({ limit: '32kb' }))
   app.get('/api/health', (_req, res) => { res.json({ status: 'ok', service: 'maramia-backend' }) })
-  app.use('/api/menu', menuRouter())
+  app.use('/api/menu', menuRouter(menu))
   app.use('/api/auth', authRouter(auth))
-  app.use('/api/orders', ordersRouter(auth))
+  app.use('/api/orders', ordersRouter(auth,orders))
   app.use('/api', reservationRouter(auth))
   app.use('/api', featuresRouter())
   app.use((_req, res) => { res.status(404).json({ error: 'NOT_FOUND' }) })
