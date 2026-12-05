@@ -1,0 +1,18 @@
+import express, { type ErrorRequestHandler } from 'express'
+import cors from 'cors'
+import { readConfig } from './config'
+export function createApp(config = readConfig()) {
+  const app = express()
+  app.disable('x-powered-by')
+  app.use(cors({ origin: config.origins }))
+  app.use(express.json({ limit: '32kb' }))
+  app.get('/api/health', (_req, res) => { res.json({ status: 'ok', service: 'maramia-backend' }) })
+  app.use((_req, res) => { res.status(404).json({ error: 'NOT_FOUND' }) })
+  const handleError: ErrorRequestHandler = (err, _req, res, next) => {
+    if (res.headersSent) { next(err); return }
+    const status = err?.status === 400 ? 400 : err?.status === 413 ? 413 : 500
+    res.status(status).json({ error: status === 400 ? 'BAD_REQUEST' : status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INTERNAL_ERROR' })
+  }
+  app.use(handleError)
+  return app
+}
