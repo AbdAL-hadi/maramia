@@ -1,5 +1,5 @@
 import { menuCatalog } from './menu'
-import { campaignStatus, promotionCampaign } from './campaigns'
+import { campaignStatus, promotionCampaign } from './campaignsCore'
 import { deliveryServices, freeDelivery, pickupSlots, promotions } from './ordering'
 import { rewardAccess, type LoyaltyMembership, type Reward, type RewardAccess } from './loyalty'
 import type { DishSelection } from '../types/menu'
