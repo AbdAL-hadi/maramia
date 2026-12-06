@@ -12,8 +12,8 @@ export const analyticsChanged = 'maramia:analytics'
 const sessionKey = 'maramia.marketing-session.v1'
 const maxEvents = 1500
 
-import { sources, type AcquisitionSource, type EventAttribution } from '../types/attribution'
-export { sources, type AcquisitionSource, type EventAttribution } from '../types/attribution'
+export const sources = ['direct', 'instagram', 'influencer', 'other', 'facebook', 'tiktok', 'whatsapp', 'print'] as const
+export type AcquisitionSource = typeof sources[number]
 export const workspaceEvents = ['graphic_generated', 'campaign_link_generated', 'qr_generated'] as const
 const eventTypes = [
   'session_visit', 'home_view', 'menu_view', 'campaign_impression', 'campaign_visit', 'campaign_click', 'referral_visit',
@@ -51,6 +51,7 @@ export type MarketingEvent = {
 }
 
 type EventDetails = Omit<Partial<MarketingEvent>, 'id' | 'type' | 'timestamp' | 'sessionId'>
+export type EventAttribution = Pick<MarketingEvent, 'source' | 'campaignId' | 'referral'>
 
 type Session = Pick<MarketingEvent, 'sessionId' | 'campaignId' | 'source' | 'referral'> & {
   suggestedCode?: string

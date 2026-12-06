@@ -1,6 +1,6 @@
 import type { Localized } from './index'
 import type { DishSelection } from './menu'
-import type { EventAttribution } from './attribution'
+import type { EventAttribution } from '../data/marketingAnalytics'
 
 export type CartLine = DishSelection & { id: string }
 export type FulfillmentMode = 'delivery' | 'pickup'

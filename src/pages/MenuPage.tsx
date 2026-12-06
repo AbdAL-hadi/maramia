@@ -1,7 +1,7 @@
 import '../styles/menu.css'
 import { m } from 'framer-motion'
 import { ChevronDown, Leaf, Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import menuHero from '../assets/menu-hero.webp'
 import { SageSprig } from '../components/Brand'
@@ -14,8 +14,6 @@ import { menuCatalog, menuCategories } from '../data/menu'
 import { defaultFilters, filterMenu, type MenuFilters } from '../data/menuFilters'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { MenuCategory } from '../types/menu'
-
-import { backendEnabled, fetchMenu } from '../data/backendApi'
 
 const categories = Object.keys(menuCategories) as MenuCategory[]
 
@@ -30,21 +28,9 @@ export function MenuPage() {
   const stickyNav = useRef<HTMLDivElement>(null)
   const categoryTrack = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
-  const [catalog, setCatalog] = useState(menuCatalog)
-  const [apiError, setApiError] = useState(false)
-  useEffect(() => {
-    if (!backendEnabled) return
-    const controller = new AbortController()
-    fetchMenu(controller.signal).then(items => {
-      if (!controller.signal.aborted) { setCatalog(items); setApiError(false) }
-    }).catch(() => {
-      if (!controller.signal.aborted) setApiError(true)
-    })
-    return () => controller.abort()
-  }, [])
-  const results = useMemo(() => filterMenu(catalog, filters), [catalog, filters])
+  const results = useMemo(() => filterMenu(menuCatalog, filters), [filters])
   const activeSlug = params.get('dish')
-  const activeDish = activeSlug && catalog.find((item) => item.slug === activeSlug && item.available)
+  const activeDish = activeSlug && menuCatalog.find((item) => item.slug === activeSlug && item.available)
   const hasFilters = Boolean(filters.category !== 'all' || filters.query || filters.vegetarian || filters.sort !== 'menu')
 
   function changeCategory(category: MenuFilters['category']) {
@@ -96,7 +82,6 @@ export function MenuPage() {
       </div>
 
       <div className="menu-catalog container">
-        {apiError && <p role="status">{language === 'ar' ? 'تعذر الاتصال بالسيرفر؛ تُعرض القائمة المحلية.' : 'Backend unavailable; showing the local menu.'}</p>}
         <PromoBanner />
         <LoyaltyNotice />
         <div className="menu-toolbar" ref={toolbar}>
