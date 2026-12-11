@@ -45,19 +45,6 @@
 .gift-page .report-panel, .reach-page .report-panel { align-self: start; }
 .feedback-container, .faq-container { max-inline-size: 875px; }
 .feedback-container > p { margin-block-start: 10px; }
-.feedback-form { display: grid; gap: 10px; margin-block-start: 17px; }
-.feedback-form fieldset { min-inline-size: 0; margin: 0; padding: 7px 12px 12px; border: 1px solid var(--line); background: var(--cream); }
-.feedback-form legend { padding-inline: 4px; color: var(--forest); font-weight: 700; }
-.feedback-form fieldset p { margin-block-end: 7px; color: var(--muted); font-size: .93rem; }
-.rating-choices { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-.rating-option { display: block; position: relative; }
-.rating-option input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; margin: 0; }
-.rating-option span { display: grid; place-items: center; min-inline-size: 43px; min-block-size: 43px; padding: 3px; border-radius: 3px; color: var(--forest); background: var(--paper); border: 1px solid #8a9481; }
-.rating-option input:checked + span { border-color: var(--forest); background: var(--forest); color: var(--paper); font-weight: 700; }
-.rating-option input:focus-visible + span { outline: 2px solid #9b712d; outline-offset: 2px; }
-.rating-clear { min-block-size: 44px; padding-inline: 7px; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
-.feedback-form > button { justify-self: start; margin-block-start: 7px; }
-.feedback-confirmation { color: var(--forest); padding: 9px 12px; background: #e8e9de; }
 
 .reach-help-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px clamp(15px, 3vw, 34px); }
 .reach-help-grid article { padding-block-start: 13px; border-block-start: 2px solid #89997e; }

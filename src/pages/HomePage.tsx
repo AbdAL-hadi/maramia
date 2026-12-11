@@ -5,6 +5,7 @@ import { UaeExperience } from '../sections/UaeExperience'
 import { Hospitality } from '../sections/Hospitality'
 import { DiningOffers } from '../sections/DiningOffers'
 import { HomeRewards } from '../sections/HomeRewards'
+import { HomeFeedback } from '../sections/HomeFeedback'
 
 export function HomePage() {
   return (
@@ -16,6 +17,7 @@ export function HomePage() {
       <Hospitality />
       <DiningOffers />
       <HomeRewards />
+      <HomeFeedback />
     </>
   )
 }
