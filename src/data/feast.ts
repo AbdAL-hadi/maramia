@@ -21,17 +21,22 @@ export const feastSlots = [
 ]
 export const feastDishScale = 12
 export const feastPlaceScale = 10
+export const feastDrinkScale = 5.2
 
 export function feastTablePercent(guests: number) {
   return 72 + (guests - 2) * 4.5
 }
 
 export function feastPlaceSettings(guests: number) {
-  return ringPositions(guests, 40, guests === 2 ? Math.PI : -Math.PI / 2)
+  const angle = guests === 2 ? Math.PI : -Math.PI / 2
+  const plates = ringPositions(guests, 40, angle)
+  const drinks = ringPositions(guests, 41, angle - Math.PI / 8)
+  return plates.map((plate, index) => ({ plate, drink: drinks[index] }))
 }
 
 export type FeastDish = DishSelection & { slot: number }
-export type FeastDraft = { guests: number; budget: number; dishes: FeastDish[] }
+export type FeastDraft = { guests: number; budget: number; dishes: FeastDish[]; cupPositions: (string | null)[] }
+type FeastCup = { key: string; dish: FeastDish }
 
 export const feastCategories = {
   feastStarter: ['cold-mezze', 'hot-mezze', 'sides'],
@@ -39,6 +44,42 @@ export const feastCategories = {
   feastDessert: ['desserts'],
   feastDrinks: ['cold-beverages', 'hot-beverages'],
 } satisfies Record<string, MenuCategory[]>
+
+export function isFeastDrink(category?: MenuCategory) {
+  return category === 'cold-beverages' || category === 'hot-beverages'
+}
+
+export function feastFood(dishes: readonly FeastDish[]) {
+  return dishes.filter((dish) => !isFeastDrink(resolveDish(dish)?.item.category))
+}
+
+export function feastCups(dishes: readonly FeastDish[], guests: number, positions: readonly (string | null)[]) {
+  const cups: FeastCup[] = dishes.flatMap((dish) => isFeastDrink(resolveDish(dish)?.item.category)
+    ? Array.from({ length: dish.quantity }, (_, index) => ({ key: dish.itemId + ':' + index, dish }))
+    : [])
+  const remaining = new Map(cups.map((cup) => [cup.key, cup]))
+  const occupied = Array.from({ length: guests }, (_, index) => {
+    const key = positions[index]
+    const cup = key ? remaining.get(key) : undefined
+    if (cup) remaining.delete(cup.key)
+    return cup
+  })
+  const queue = remaining.values()
+  return {
+    seats: occupied.map((cup) => cup ?? queue.next().value),
+    extra: Math.max(0, cups.length - guests),
+  }
+}
+
+export function placeFeastCup(draft: FeastDraft, key: string, target: number): FeastDraft {
+  if (target < 0 || target >= draft.guests) return draft
+  const { seats } = feastCups(draft.dishes, draft.guests, draft.cupPositions)
+  const current = seats.findIndex((cup) => cup?.key === key)
+  const cupPositions = seats.map((cup) => cup?.key ?? null)
+  if (current >= 0) cupPositions[current] = cupPositions[target]
+  cupPositions[target] = key
+  return { ...draft, cupPositions }
+}
 
 export function defaultSelection(item: MenuItem): DishSelection {
   return { itemId: item.id, variantId: item.variants[0]?.id ?? null, quantity: 1, instructions: '' }
@@ -51,13 +92,18 @@ export function readFeast(): FeastDraft {
   const dishes: FeastDish[] = []
   if (Array.isArray(stored?.dishes)) {
     for (const dish of stored.dishes.slice(0, feastMenu.length)) {
-      if (!dish || !resolveDish(dish) || !Number.isInteger(dish.quantity) || dish.quantity < 1 || dish.quantity > maxLineQuantity) continue
-      if (!Number.isInteger(dish.slot) || dish.slot < 0 || dish.slot >= Math.ceil(feastMenu.length / feastSlots.length) * feastSlots.length) continue
-      if (dishes.some((existing) => existing.itemId === dish.itemId || existing.slot === dish.slot)) continue
-      dishes.push({ itemId: dish.itemId, variantId: dish.variantId, quantity: dish.quantity, slot: dish.slot, instructions: '' })
+      const resolved = dish && resolveDish(dish)
+      if (!resolved || !Number.isInteger(dish.quantity) || dish.quantity < 1 || dish.quantity > maxLineQuantity) continue
+      const drink = isFeastDrink(resolved.item.category)
+      if (!drink && (!Number.isInteger(dish.slot) || dish.slot < 0 || dish.slot >= Math.ceil(feastMenu.length / feastSlots.length) * feastSlots.length)) continue
+      if (dishes.some((existing) => existing.itemId === dish.itemId || !drink && existing.slot === dish.slot && !isFeastDrink(resolveDish(existing)?.item.category))) continue
+      dishes.push({ itemId: dish.itemId, variantId: dish.variantId, quantity: dish.quantity, slot: drink ? 0 : dish.slot, instructions: '' })
     }
   }
-  return { guests, budget, dishes }
+  const cupPositions = Array.isArray(stored?.cupPositions)
+    ? stored.cupPositions.slice(0, feastGuests[feastGuests.length - 1]).map((key) => typeof key === 'string' ? key : null)
+    : []
+  return { guests, budget, dishes, cupPositions }
 }
 
 export function suggestedDish(dishes: readonly FeastDish[], guests: number, remaining: number) {
@@ -87,7 +133,7 @@ export function moveDish(dishes: FeastDish[], id: string, slot: number) {
   if (!current || current.slot === slot) return dishes
   return dishes.map((dish) => {
     if (dish.itemId === id) return { ...dish, slot }
-    if (dish.slot === slot) return { ...dish, slot: current.slot }
+    if (dish.slot === slot && !isFeastDrink(resolveDish(dish)?.item.category)) return { ...dish, slot: current.slot }
     return dish
   })
 }

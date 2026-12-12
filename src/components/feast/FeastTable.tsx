@@ -1,9 +1,9 @@
-import { ChevronLeft, ChevronRight, Move, Plus, X } from 'lucide-react'
-import { useRef, useState, type CSSProperties } from 'react'
+import { ChevronLeft, ChevronRight, GlassWater, Move, Plus, X } from 'lucide-react'
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import tableImage from '../../assets/feast/round-table.webp'
 import placeImage from '../../assets/feast/place-setting.webp'
 import { useLanguage } from '../../context/LanguageContext'
-import { feastDishScale, feastPlaceScale, feastPlaceSettings, feastSlots, feastTablePercent, type FeastDish } from '../../data/feast'
+import { feastCups, feastDishScale, feastDrinkScale, feastFood, feastMenu, feastPlaceScale, feastPlaceSettings, feastSlots, feastTablePercent, isFeastDrink, type FeastDraft } from '../../data/feast'
 import { resolveDish } from '../../data/orderMath'
 import type { MenuItem } from '../../types/menu'
 import { DishMedia } from '../menu/DishMedia'
@@ -14,30 +14,50 @@ export const feastDragType = 'application/x-maramia-dish'
 export const tableSize = feastSlots.length
 
 type Props = {
-  dishes: FeastDish[]
-  guests: number
+  draft: FeastDraft
   page: number
   pages: number
   setPage: (page: number) => void
   add: (id: string, slot: number) => void
   move: (id: string, slot: number) => void
+  moveCup: (key: string, slot: number) => void
   remove: (id: string) => void
 }
 
-export function FeastTable({ dishes, guests, page, pages, setPage, add, move, remove }: Props) {
+type TablePoint = readonly [number, number]
+
+function nearestPosition(slots: readonly TablePoint[], x: number, y: number, eligible: (slot: number) => boolean = () => true) {
+  let nearest = -1
+  let distance = Infinity
+  slots.forEach(([left, top], index) => {
+    if (!eligible(index)) return
+    const next = (left - x) ** 2 + (top - y) ** 2
+    if (next < distance) {
+      nearest = index
+      distance = next
+    }
+  })
+  return nearest
+}
+
+export function FeastTable({ draft, page, pages, setPage, add, move, moveCup, remove }: Props) {
+  const { dishes, guests, cupPositions } = draft
   const { t, language } = useLanguage()
   const table = useRef<HTMLDivElement>(null)
   const pointer = useRef<{ id: string; x: number; y: number } | null>(null)
   const [position, setPosition] = useState<{ id: string; x: number; y: number } | null>(null)
   const [highlight, setHighlight] = useState(false)
   const offset = page * tableSize
-  const visible = dishes.filter(({ slot }) => slot >= offset && slot < offset + tableSize)
+  const visible = feastFood(dishes).filter(({ slot }) => slot >= offset && slot < offset + tableSize)
   const emptySlot = feastSlots.findIndex((_, index) => !visible.some(({ slot }) => slot === index + offset))
   const name = (item: MenuItem) => language === 'ar' ? item.nameAr : item.nameEn
   const places = feastPlaceSettings(guests)
+  const drinkSlots = places.map(({ drink }) => drink)
+  const cups = feastCups(dishes, guests, cupPositions)
   const scale = {
     '--feast-dish-size': feastDishScale + 'cqw',
     '--feast-place-size': feastPlaceScale + 'cqw',
+    '--feast-drink-size': feastDrinkScale + 'cqw',
   } as CSSProperties
   const number = (n: number) => n.toLocaleString(language === 'ar' ? 'ar-AE' : 'en-AE')
 
@@ -46,18 +66,46 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
     return { x: (clientX - bounds.left) / bounds.width * 100, y: (clientY - bounds.top) / bounds.height * 100 }
   }
 
-  function nearestSlot(x: number, y: number, eligible: (slot: number) => boolean = () => true) {
-    let nearest = -1
-    let distance = Infinity
-    feastSlots.forEach(([left, top], index) => {
-      if (!eligible(index + offset)) return
-      const next = (left - x) ** 2 + (top - y) ** 2
-      if (next < distance) {
-        nearest = index + offset
-        distance = next
-      }
-    })
-    return nearest
+  function moveControls(key: string, at: TablePoint, slots: readonly TablePoint[], onMove: (slot: number) => void, limit: number) {
+    function clearPointer() {
+      pointer.current = null
+      setPosition(null)
+    }
+    return {
+      onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+        if (event.button !== 0 || !event.isPrimary) return
+        pointer.current = { id: key, x: event.clientX, y: event.clientY }
+        event.currentTarget.setPointerCapture(event.pointerId)
+      },
+      onPointerMove(event: PointerEvent<HTMLButtonElement>) {
+        const start = pointer.current
+        if (start?.id !== key || Math.hypot(start.x - event.clientX, start.y - event.clientY) < 5 && position?.id !== key) return
+        const current = point(event.clientX, event.clientY)
+        const dx = current.x - 50
+        const dy = current.y - 50
+        const factor = Math.min(1, limit / Math.hypot(dx, dy))
+        setPosition({ id: key, x: 50 + dx * factor, y: 50 + dy * factor })
+      },
+      onPointerUp(event: PointerEvent<HTMLButtonElement>) {
+        const start = pointer.current
+        if (start?.id === key && Math.hypot(start.x - event.clientX, start.y - event.clientY) >= 5) {
+          const { x, y } = point(event.clientX, event.clientY)
+          onMove(nearestPosition(slots, x, y))
+        }
+        clearPointer()
+      },
+      onLostPointerCapture: clearPointer,
+      onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+        const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+        if (!direction) return
+        event.preventDefault()
+        const [dx, dy] = direction
+        const [x, y] = at
+        const slot = nearestPosition(slots, x + dx * 32, y + dy * 30,
+          (index) => (slots[index][0] - x) * dx + (slots[index][1] - y) * dy > 5)
+        if (slot >= 0) onMove(slot)
+      },
+    }
   }
 
   return <section className="feast-table-area" aria-labelledby="feast-table-title" style={scale}>
@@ -81,13 +129,32 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
         const id = event.dataTransfer.getData(feastDragType)
         if (!id) return
         const { x, y } = point(event.clientX, event.clientY)
-        const existing = dishes.find((dish) => dish.itemId === id)
-        const slot = nearestSlot(x, y, (slot) => !dishes.some((dish) => dish.slot === slot && dish !== existing))
-        add(id, slot)
+        if (isFeastDrink(feastMenu.find(({ id: itemId }) => id === itemId)?.category)) {
+          const free = nearestPosition(drinkSlots, x, y, (index) => !cups.seats[index])
+          add(id, free < 0 ? nearestPosition(drinkSlots, x, y) : free)
+          return
+        }
+        const slot = nearestPosition(feastSlots, x, y, (index) => !visible.some((dish) => dish.slot === index + offset && dish.itemId !== id))
+        add(id, slot < 0 ? slot : slot + offset)
       }}>
       <img className="feast-table-photo" src={tableImage} alt="" draggable={false} />
-      {places.map(([x, y], index) => <img key={index} className="feast-place-setting" src={placeImage} alt="" draggable={false}
+      {places.map(({ plate: [x, y] }, index) => <img key={index} className="feast-place-setting" src={placeImage} alt="" draggable={false}
         style={{ left: x + '%', top: y + '%' }} />)}
+      {places.map(({ drink: [x, y] }, index) => <span key={index} className="feast-drink-spot" aria-hidden="true"
+        style={{ left: x + '%', top: y + '%' }}>{!cups.seats[index] && <GlassWater />}</span>)}
+      {cups.seats.map((cup, index) => {
+        const item = cup && resolveDish(cup.dish)?.item
+        if (!cup || !item) return null
+        const at = drinkSlots[index]
+        const dragging = position?.id === cup.key
+        return <button key={cup.key} type="button" className={'feast-cup' + (dragging ? ' feast-placed--moving' : '')}
+          title={name(item)} aria-label={t('feastMove').replace('{dish}', name(item))}
+          aria-describedby="feast-move-help"
+          style={{ left: (dragging ? position.x : at[0]) + '%', top: (dragging ? position.y : at[1]) + '%' }}
+          {...moveControls(cup.key, at, drinkSlots, (slot) => moveCup(cup.key, slot), 45)}>
+          <DishMedia item={item} className="feast-plate" priority />
+        </button>
+      })}
       {!dishes.length && <div className="feast-table-empty">
         <Plus aria-hidden="true" size={31} />
         <strong>{t('feastEmpty')}</strong>
@@ -104,42 +171,7 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
         return <div key={dish.itemId} className={'feast-placed' + (dragging ? ' feast-placed--moving' : '')}
           style={{ left: (dragging ? position.x : x) + '%', top: (dragging ? position.y : y) + '%' }}>
           <button type="button" className="feast-move" aria-label={t('feastMove').replace('{dish}', name(item))} aria-describedby="feast-move-help"
-            onPointerDown={(event) => {
-              if (event.button !== 0 || !event.isPrimary) return
-              pointer.current = { id: dish.itemId, x: event.clientX, y: event.clientY }
-              event.currentTarget.setPointerCapture(event.pointerId)
-            }}
-            onPointerMove={(event) => {
-              const start = pointer.current
-              if (start?.id !== dish.itemId || Math.hypot(start.x - event.clientX, start.y - event.clientY) < 5 && !dragging) return
-              const current = point(event.clientX, event.clientY)
-              const dx = current.x - 50
-              const dy = current.y - 50
-              const scale = Math.min(1, 39 / Math.hypot(dx, dy))
-              setPosition({ id: dish.itemId, x: 50 + dx * scale, y: 50 + dy * scale })
-            }}
-            onPointerUp={(event) => {
-              const start = pointer.current
-              if (start?.id === dish.itemId && Math.hypot(start.x - event.clientX, start.y - event.clientY) >= 5) {
-                const next = point(event.clientX, event.clientY)
-                move(dish.itemId, nearestSlot(next.x, next.y))
-              }
-              pointer.current = null
-              setPosition(null)
-            }}
-            onLostPointerCapture={() => {
-              pointer.current = null
-              setPosition(null)
-            }}
-            onKeyDown={(event) => {
-              const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
-              if (!direction) return
-              event.preventDefault()
-              const [dx, dy] = direction
-              const slot = nearestSlot(x + dx * 32, y + dy * 30,
-                (index) => (feastSlots[index - offset][0] - x) * dx + (feastSlots[index - offset][1] - y) * dy > 5)
-              if (slot >= 0) move(dish.itemId, slot)
-            }}>
+            {...moveControls(dish.itemId, [x, y], feastSlots, (slot) => move(dish.itemId, slot + offset), 39)}>
             {sprite ? <img className="feast-sprite" src={sprite} alt="" draggable={false} /> :
               <DishMedia item={item} className="feast-plate" priority />}
             <span className="feast-move-icon" aria-hidden="true"><Move size={15} /></span>
@@ -152,6 +184,7 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
       })}
     </div>
     <p className="feast-move-help" id="feast-move-help">{t('feastMoveHelp')}</p>
+    {cups.extra > 0 && <p className="feast-extra-drinks">{t('feastExtraDrinks').replace('{count}', number(cups.extra))}</p>}
     {pages > 1 && <div className="feast-pages">
       <button type="button" aria-label={t('feastPrevious')} disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft size={20} aria-hidden="true" /></button>
       <span>{t('feastPart').replace('{page}', number(page + 1)).replace('{total}', number(pages))}</span>
@@ -169,7 +202,8 @@ async function loadPhoto(src: string) {
   return photo
 }
 
-export async function saveFeastImage(dishes: FeastDish[], pages: number, guests: number, language: 'ar' | 'en', title: string) {
+export async function saveFeastImage(draft: FeastDraft, pages: number, language: 'ar' | 'en', title: string) {
+  const { dishes, guests, cupPositions } = draft
   const [background, plate] = await Promise.all([loadPhoto(tableImage), loadPhoto(placeImage)])
   const canvas = document.createElement('canvas')
   const width = 1000
@@ -177,6 +211,7 @@ export async function saveFeastImage(dishes: FeastDish[], pages: number, guests:
   const margin = (width - diameter) / 2
   const stride = diameter + 26
   const seatSize = width * feastPlaceScale / 100
+  const drinkRadius = width * feastDrinkScale / 200
   const top = 70
   canvas.width = width
   canvas.height = top + pages * stride
@@ -190,6 +225,16 @@ export async function saveFeastImage(dishes: FeastDish[], pages: number, guests:
   await document.fonts.load(ctx.font)
   ctx.fillText(title, width / 2, 47)
   const places = feastPlaceSettings(guests)
+  const { seats } = feastCups(dishes, guests, cupPositions)
+  const photos = await Promise.all(dishes.map(async (dish) => {
+    const item = resolveDish(dish)?.item
+    if (!item) return null
+    const sprite = dishAsset(item.id)
+    const src = sprite || menuImages['../../assets/menu/' + item.image + '.webp']
+    const photo = src ? await loadPhoto(src).catch(() => null) : null
+    return { dish, item, photo, sprite }
+  }))
+  const drinkPhotos = new Map(photos.flatMap((entry) => entry ? [[entry.item.id, entry.photo] as const] : []))
   for (let page = 0; page < pages; page++) {
     const y = top + page * stride
     ctx.save()
@@ -200,20 +245,32 @@ export async function saveFeastImage(dishes: FeastDish[], pages: number, guests:
     ctx.fillRect(margin, y, diameter, diameter)
     ctx.drawImage(background, margin, y, diameter, diameter)
     ctx.restore()
-    for (const [px, py] of places) {
+    for (const [index, { plate: [px, py], drink: [dx, dy] }] of places.entries()) {
       ctx.drawImage(plate, margin + diameter * px / 100 - seatSize / 2, y + diameter * py / 100 - seatSize / 2, seatSize, seatSize)
+      const x = margin + diameter * dx / 100
+      const drinkY = y + diameter * dy / 100
+      const cup = seats[index]
+      const photo = cup && drinkPhotos.get(cup.dish.itemId)
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(x, drinkY, drinkRadius, 0, 2 * Math.PI)
+      ctx.fillStyle = cup ? '#eadbba' : '#fae9c738'
+      ctx.fill()
+      ctx.strokeStyle = '#fce5bccc'
+      ctx.lineWidth = 2
+      if (!cup) ctx.setLineDash([5, 5])
+      ctx.stroke()
+      if (photo) {
+        ctx.clip()
+        const edge = Math.min(photo.width, photo.height)
+        ctx.drawImage(photo, (photo.width - edge) / 2, (photo.height - edge) / 2, edge, edge,
+          x - drinkRadius, drinkY - drinkRadius, 2 * drinkRadius, 2 * drinkRadius)
+      }
+      ctx.restore()
     }
   }
-  const photos = await Promise.all(dishes.map(async (dish) => {
-    const item = resolveDish(dish)?.item
-    if (!item) return null
-    const sprite = dishAsset(item.id)
-    const src = sprite || menuImages['../../assets/menu/' + item.image + '.webp']
-    const photo = src ? await loadPhoto(src).catch(() => null) : null
-    return { dish, item, photo, sprite }
-  }))
   for (const entry of photos) {
-    if (!entry) continue
+    if (!entry || isFeastDrink(entry.item.category)) continue
     const { dish, item, photo, sprite } = entry
     const [xPercent, yPercent] = feastSlots[dish.slot % tableSize]
     const x = margin + diameter * xPercent / 100

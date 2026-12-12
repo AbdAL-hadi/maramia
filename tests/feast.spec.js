@@ -107,3 +107,51 @@ test('guest count grows the round table and updates place settings without resiz
   await expect(seats).toHaveCount(8)
   await expect(dish).toBeVisible()
 })
+
+test('each guest has a small drink spot and drinks fill those spots without using serving positions', async ({ page }) => {
+  await open(page)
+  const table = page.locator('.feast-table')
+  const spots = table.locator('.feast-drink-spot')
+  const cups = table.locator('.feast-cup')
+  const library = page.getByRole('region', { name: 'Dish Library' })
+  const summary = page.getByRole('region', { name: 'Your Feast' })
+  const guests = page.getByRole('combobox', { name: 'Guests' })
+  await expect(spots).toHaveCount(4)
+  await library.getByRole('button', { name: 'Add Hummus', exact: true }).click()
+  const food = table.getByRole('button', { name: 'Move Hummus', exact: true })
+  const foodPosition = await food.boundingBox()
+  await library.getByRole('button', { name: 'Drinks', exact: true }).click()
+  await library.getByRole('searchbox').fill('Still Mineral Water')
+  const originalSpot = await spots.nth(2).boundingBox()
+  const tableBounds = await table.boundingBox()
+  await library.getByText('Still Mineral Water', { exact: true }).dragTo(table, {
+    targetPosition: {
+      x: originalSpot.x - tableBounds.x + originalSpot.width / 2,
+      y: originalSpot.y - tableBounds.y + originalSpot.height / 2,
+    },
+  })
+  await expect(cups).toHaveCount(1)
+  expect((await cups.first().boundingBox()).x).toBeCloseTo(originalSpot.x, 0)
+  await cups.first().press('ArrowRight')
+  await expect.poll(async () => (await cups.first().boundingBox()).x).toBeGreaterThan(originalSpot.x)
+  const moved = await cups.first().boundingBox()
+  await page.reload()
+  await expect(cups).toHaveCount(1)
+  expect((await cups.first().boundingBox()).x).toBeCloseTo(moved.x, 0)
+  expect((await food.boundingBox()).x).toBeCloseTo(foodPosition.x, 0)
+  expect((await cups.first().boundingBox()).width).toBeLessThan((await table.locator('.feast-place-setting').first().boundingBox()).width)
+  expect((await cups.first().boundingBox()).width).toBeLessThan(foodPosition.width)
+  for (let count = 2; count <= 5; count++) {
+    await summary.getByRole('button', { name: 'Increase quantity of Still Mineral Water' }).click()
+    await expect(cups).toHaveCount(Math.min(4, count))
+  }
+  await expect(page.getByText('Extra drinks in your feast summary: 1')).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await guests.selectOption('6')
+  await expect(spots).toHaveCount(6)
+  await expect(cups).toHaveCount(5)
+  await expect(page.getByText(/Extra drinks in your feast summary/)).toHaveCount(0)
+  await summary.getByRole('button', { name: 'Remove Still Mineral Water', exact: true }).click()
+  await expect(cups).toHaveCount(0)
+  await expect(spots).toHaveCount(6)
+})

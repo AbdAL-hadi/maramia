@@ -33,6 +33,7 @@ export const feastCopy = {
   feastAddDish: { ar: 'أضيفوا {dish}', en: 'Add {dish}' },
   feastRemove: { ar: 'أزيلوا {dish}', en: 'Remove {dish}' },
   feastMove: { ar: 'حرّكوا {dish}', en: 'Move {dish}' },
+  feastExtraDrinks: { ar: 'مشروبات إضافية في ملخّص الوليمة: {count}', en: 'Extra drinks in your feast summary: {count}' },
   feastMoveHelp: { ar: 'اسحبوا الطبق أو استخدموا الأسهم بعد التركيز عليه.', en: 'Drag the dish, or focus it and use the arrow keys.' },
   feastMore: { ar: 'زيدوا كمية {dish}', en: 'Increase quantity of {dish}' },
   feastLess: { ar: 'قلّلوا كمية {dish}', en: 'Decrease quantity of {dish}' },

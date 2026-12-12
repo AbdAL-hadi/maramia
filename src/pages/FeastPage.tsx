@@ -5,7 +5,7 @@ import { DishMedia } from '../components/menu/DishMedia'
 import { FeastTable, feastDragType, saveFeastImage, tableSize } from '../components/feast/FeastTable'
 import { useLanguage } from '../context/LanguageContext'
 import { useOrdering } from '../context/OrderingContext'
-import { defaultSelection, feastCategories, feastGuests, feastKey, feastMenu, firstFreeSlot, moveDish, readFeast, suggestedDish } from '../data/feast'
+import { defaultSelection, feastCategories, feastFood, feastGuests, feastKey, feastMenu, firstFreeSlot, isFeastDrink, moveDish, placeFeastCup, readFeast, suggestedDish } from '../data/feast'
 import { aedCurrency, normalizeSearchText } from '../data/menuFilters'
 import { calculateSubtotal, maxLineQuantity, resolveDish } from '../data/orderMath'
 import { writeStorage } from '../hooks/storage'
@@ -46,7 +46,8 @@ export default function FeastPage() {
   const remaining = budget * 100 - total
   const used = Math.round(total / budget)
   const recommendation = suggestedDish(dishes, guests, remaining)
-  const pages = Math.floor(Math.max(0, ...dishes.map(({ slot }) => slot)) / tableSize) + 1
+  const food = feastFood(dishes)
+  const pages = Math.floor(Math.max(0, ...food.map(({ slot }) => slot)) / tableSize) + 1
   const activePage = Math.min(page, pages - 1)
   const cartKey = JSON.stringify(dishes.map(({ itemId, variantId, quantity }) => [itemId, variantId, quantity]).sort())
   const added = addedKey === cartKey
@@ -57,11 +58,23 @@ export default function FeastPage() {
     const item = feastMenu.find((dish) => dish.id === id)
     if (!item) return
     const previous = dishes.find((dish) => dish.itemId === id)
+    if (previous && previous.quantity >= maxLineQuantity) {
+      setNotice('feastLimit')
+      return
+    }
+    if (isFeastDrink(item.category)) {
+      setNotice(null)
+      setDraft((current) => {
+        const line = current.dishes.find((dish) => dish.itemId === id) ?? { ...defaultSelection(item), slot: 0, quantity: 0 }
+        if (line.quantity >= maxLineQuantity) return current
+        const updated = { ...line, quantity: line.quantity + 1 }
+        const next = { ...current, dishes: line.quantity
+          ? current.dishes.map((dish) => dish.itemId === id ? updated : dish) : [...current.dishes, updated] }
+        return target === undefined ? next : placeFeastCup(next, id + ':' + line.quantity, target)
+      })
+      return
+    }
     if (previous) {
-      if (previous.quantity >= maxLineQuantity) {
-        setNotice('feastLimit')
-        return
-      }
       changeQuantity(id, 1)
       if (target !== undefined && target >= 0) {
         move(id, target)
@@ -69,8 +82,8 @@ export default function FeastPage() {
       } else setPage(Math.floor(previous.slot / tableSize))
       return
     }
-    const preferred = firstFreeSlot(dishes, activePage * tableSize)
-    const slot = target !== undefined && target >= 0 ? target : preferred < (activePage + 1) * tableSize ? preferred : firstFreeSlot(dishes)
+    const preferred = firstFreeSlot(food, activePage * tableSize)
+    const slot = target !== undefined && target >= 0 ? target : preferred < (activePage + 1) * tableSize ? preferred : firstFreeSlot(food)
     setNotice(null)
     setDraft((current) => ({ ...current, dishes: [...current.dishes, { ...defaultSelection(item), slot }] }))
     setPage(Math.floor(slot / tableSize))
@@ -89,11 +102,15 @@ export default function FeastPage() {
     setDraft((current) => ({ ...current, dishes: moveDish(current.dishes, id, slot) }))
   }
 
+  function moveCup(key: string, slot: number) {
+    setDraft((current) => placeFeastCup(current, key, slot))
+  }
+
   function remove(id: string) {
     setNotice(null)
     const nextDishes = dishes.filter(({ itemId }) => itemId !== id)
     setDraft((current) => ({ ...current, dishes: nextDishes }))
-    setPage(Math.min(activePage, Math.floor(Math.max(0, ...nextDishes.map(({ slot }) => slot)) / tableSize)))
+    setPage(Math.min(activePage, Math.floor(Math.max(0, ...feastFood(nextDishes).map(({ slot }) => slot)) / tableSize)))
   }
 
   async function addFeast() {
@@ -117,7 +134,7 @@ export default function FeastPage() {
     setSaving(true)
     setNotice(null)
     try {
-      await saveFeastImage(dishes, pages, guests, language, t('feastSummary'))
+      await saveFeastImage(draft, pages, language, t('feastSummary'))
     } catch {
       setNotice('feastSaveError')
     } finally {
@@ -168,7 +185,7 @@ export default function FeastPage() {
             {!available.length && <p className="feast-muted" role="status">{t('feastNoResults')}</p>}
           </div>
         </section>
-        <FeastTable dishes={dishes} guests={guests} page={activePage} pages={pages} setPage={setPage} add={selectDish} move={move} remove={remove} />
+        <FeastTable draft={draft} page={activePage} pages={pages} setPage={setPage} add={selectDish} move={move} moveCup={moveCup} remove={remove} />
         <section className="feast-panel feast-summary" aria-labelledby="feast-summary-title">
           <h2 id="feast-summary-title"><ClipboardList size={20} aria-hidden="true" />{t('feastSummary')}</h2>
           {!dishes.length && <p className="feast-muted">{t('feastEmptyAction')}</p>}

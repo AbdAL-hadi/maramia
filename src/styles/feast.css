@@ -54,6 +54,17 @@
   position: absolute; transform: translate(-50%, -50%); width: clamp(28px, var(--feast-place-size), 74px);
   aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 3px 4px #1a100c82); pointer-events: none;
 }
+.feast-drink-spot, .feast-cup {
+  position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%);
+  width: clamp(23px, var(--feast-drink-size), 42px); aspect-ratio: 1; border-radius: 50%;
+}
+.feast-drink-spot { border: 1px dashed #fce5bccc; color: #fff0cd; background: #fae9c738; pointer-events: none; }
+.feast-drink-spot svg { width: 50%; height: 50%; stroke-width: 1.5; }
+.feast-cup { z-index: 1; cursor: grab; touch-action: none; color: #fff7e8; }
+.feast-cup:active { cursor: grabbing; }
+.feast-cup .feast-plate { border-width: 2px; }
+.feast-cup .dish-image-fallback svg { width: 54%; height: 54%; }
+.feast-extra-drinks { color: var(--muted); font-size: .86rem; margin-block-start: 4px; }
 .feast-table--drop { outline: 3px solid #9e702b; outline-offset: 3px; }
 .feast-table-empty {
   position: absolute; inset-inline: 12%; top: 50%; transform: translateY(-50%); margin: auto; width: fit-content;
