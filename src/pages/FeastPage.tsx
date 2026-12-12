@@ -5,7 +5,7 @@ import { DishMedia } from '../components/menu/DishMedia'
 import { FeastTable, feastDragType, saveFeastImage, tableSize } from '../components/feast/FeastTable'
 import { useLanguage } from '../context/LanguageContext'
 import { useOrdering } from '../context/OrderingContext'
-import { defaultSelection, feastCategories, feastFood, feastGuests, feastKey, feastMenu, firstFreeSlot, isFeastDrink, moveDish, placeFeastCup, readFeast, suggestedDish } from '../data/feast'
+import { defaultSelection, feastCategories, feastFood, feastGuests, feastKey, feastMenu, firstFreeSlot, isFeastDrink, moveDish, placeFeastCup, readFeast, removeFeastCup, suggestedDish } from '../data/feast'
 import { aedCurrency, normalizeSearchText } from '../data/menuFilters'
 import { calculateSubtotal, maxLineQuantity, resolveDish } from '../data/orderMath'
 import { writeStorage } from '../hooks/storage'
@@ -106,6 +106,11 @@ export default function FeastPage() {
     setDraft((current) => placeFeastCup(current, key, slot))
   }
 
+  function removeCup(key: string) {
+    setNotice(null)
+    setDraft((current) => removeFeastCup(current, key))
+  }
+
   function remove(id: string) {
     setNotice(null)
     const nextDishes = dishes.filter(({ itemId }) => itemId !== id)
@@ -185,7 +190,7 @@ export default function FeastPage() {
             {!available.length && <p className="feast-muted" role="status">{t('feastNoResults')}</p>}
           </div>
         </section>
-        <FeastTable draft={draft} page={activePage} pages={pages} setPage={setPage} add={selectDish} move={move} moveCup={moveCup} remove={remove} />
+        <FeastTable draft={draft} page={activePage} pages={pages} setPage={setPage} add={selectDish} move={move} moveCup={moveCup} removeCup={removeCup} remove={remove} />
         <section className="feast-panel feast-summary" aria-labelledby="feast-summary-title">
           <h2 id="feast-summary-title"><ClipboardList size={20} aria-hidden="true" />{t('feastSummary')}</h2>
           {!dishes.length && <p className="feast-muted">{t('feastEmptyAction')}</p>}

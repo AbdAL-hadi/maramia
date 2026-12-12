@@ -21,6 +21,7 @@ type Props = {
   add: (id: string, slot: number) => void
   move: (id: string, slot: number) => void
   moveCup: (key: string, slot: number) => void
+  removeCup: (key: string) => void
   remove: (id: string) => void
 }
 
@@ -40,7 +41,7 @@ function nearestPosition(slots: readonly TablePoint[], x: number, y: number, eli
   return nearest
 }
 
-export function FeastTable({ draft, page, pages, setPage, add, move, moveCup, remove }: Props) {
+export function FeastTable({ draft, page, pages, setPage, add, move, moveCup, removeCup, remove }: Props) {
   const { dishes, guests, cupPositions } = draft
   const { t, language } = useLanguage()
   const table = useRef<HTMLDivElement>(null)
@@ -147,13 +148,17 @@ export function FeastTable({ draft, page, pages, setPage, add, move, moveCup, re
         if (!cup || !item) return null
         const at = drinkSlots[index]
         const dragging = position?.id === cup.key
-        return <button key={cup.key} type="button" className={'feast-cup' + (dragging ? ' feast-placed--moving' : '')}
-          title={name(item)} aria-label={t('feastMove').replace('{dish}', name(item))}
-          aria-describedby="feast-move-help"
-          style={{ left: (dragging ? position.x : at[0]) + '%', top: (dragging ? position.y : at[1]) + '%' }}
-          {...moveControls(cup.key, at, drinkSlots, (slot) => moveCup(cup.key, slot), 45)}>
-          <DishMedia item={item} className="feast-plate" priority />
-        </button>
+        return <div key={cup.key} className={'feast-cup' + (dragging ? ' feast-placed--moving' : '')}
+          style={{ left: (dragging ? position.x : at[0]) + '%', top: (dragging ? position.y : at[1]) + '%' }}>
+          <button type="button" className="feast-cup-move" title={name(item)}
+            aria-label={t('feastMove').replace('{dish}', name(item))} aria-describedby="feast-move-help"
+            {...moveControls(cup.key, at, drinkSlots, (slot) => moveCup(cup.key, slot), 45)}>
+            <DishMedia item={item} className="feast-plate" priority />
+          </button>
+          <button type="button" className="feast-cup-remove"
+            aria-label={t('feastRemoveCup').replace('{dish}', name(item))}
+            onClick={() => removeCup(cup.key)}><X size={13} aria-hidden="true" /></button>
+        </div>
       })}
       {!dishes.length && <div className="feast-table-empty">
         <Plus aria-hidden="true" size={31} />

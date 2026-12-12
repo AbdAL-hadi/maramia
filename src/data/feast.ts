@@ -81,6 +81,26 @@ export function placeFeastCup(draft: FeastDraft, key: string, target: number): F
   return { ...draft, cupPositions }
 }
 
+export function removeFeastCup(draft: FeastDraft, key: string): FeastDraft {
+  const { seats } = feastCups(draft.dishes, draft.guests, draft.cupPositions)
+  const removed = seats.find((cup) => cup?.key === key)
+  if (!removed) return draft
+
+  const { itemId, quantity } = removed.dish
+  const prefix = itemId + ':'
+  const removedIndex = Number(key.slice(prefix.length))
+  const cupPositions = seats.map((cup) => {
+    if (!cup || cup.key === key) return null
+    if (cup.dish.itemId !== itemId) return cup.key
+    const index = Number(cup.key.slice(prefix.length))
+    return prefix + (index > removedIndex ? index - 1 : index)
+  })
+  const dishes = quantity === 1
+    ? draft.dishes.filter((dish) => dish.itemId !== itemId)
+    : draft.dishes.map((dish) => dish.itemId === itemId ? { ...dish, quantity: quantity - 1 } : dish)
+  return { ...draft, dishes, cupPositions }
+}
+
 export function defaultSelection(item: MenuItem): DishSelection {
   return { itemId: item.id, variantId: item.variants[0]?.id ?? null, quantity: 1, instructions: '' }
 }

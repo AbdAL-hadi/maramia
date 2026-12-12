@@ -31,6 +31,7 @@ export const feastCopy = {
   feastAdded: { ar: 'انضافت الوليمة للسلة.', en: 'Your feast was added to the cart.' },
   feastOpenCart: { ar: 'راجعوا الطلب', en: 'Review Order' },
   feastAddDish: { ar: 'أضيفوا {dish}', en: 'Add {dish}' },
+  feastRemoveCup: { ar: 'أزيلوا كاسة واحدة من {dish}', en: 'Remove one cup of {dish}' },
   feastRemove: { ar: 'أزيلوا {dish}', en: 'Remove {dish}' },
   feastMove: { ar: 'حرّكوا {dish}', en: 'Move {dish}' },
   feastExtraDrinks: { ar: 'مشروبات إضافية في ملخّص الوليمة: {count}', en: 'Extra drinks in your feast summary: {count}' },
