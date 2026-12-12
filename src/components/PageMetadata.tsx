@@ -7,6 +7,7 @@ import { publicCampaignUrl } from '../data/restaurant'
 import type { CopyKey } from '../i18n/copy'
 
 const pages: Record<string, readonly [CopyKey, CopyKey]> = {
+  '/feast': ['feastTitle', 'feastInvite'],
   '/menu': ['menuPageTitle', 'menuIntro'],
   '/about': ['story', 'aboutIntro'],
   '/uae': ['uae', 'restaurantIntro'],

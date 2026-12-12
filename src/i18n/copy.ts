@@ -1,4 +1,5 @@
 import type { Localized } from '../types'
+import { feastCopy } from './feast'
 import { hospitalityCopy } from './hospitality'
 import { marketingCopy } from './marketing'
 import { loyaltyCopy } from './loyalty'
@@ -9,6 +10,7 @@ import { reservationCopy } from './reservation'
 
 export const copy = {
   ...hospitalityCopy,
+  ...feastCopy,
   ...marketingCopy,
   ...loyaltyCopy,
   ...toolsCopy,

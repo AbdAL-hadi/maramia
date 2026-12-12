@@ -21,7 +21,7 @@ const steps = ['reservationVisit', 'reservationSeating', 'reservationOccasion', 
 const emptyDraft: BookingDraft = { date: '', time: null, guests: 2, seating: 'any', tableId: '', occasion: 'casual', experiences: [] }
 const emptyGuest: GuestDetails = { name: '', phone: '', email: '', requests: '' }
 
-function ReservationWizard({ initial, preferences }: { initial?: Booking; preferences?: Pick<BookingDraft, 'seating' | 'occasion'> }) {
+function ReservationWizard({ initial, preferences }: { initial?: Booking; preferences?: Pick<BookingDraft, 'seating' | 'occasion' | 'guests'> }) {
   const { t } = useLanguage()
   const { records, save } = useReservations()
   const now = useBookingClock()
@@ -167,7 +167,7 @@ export function ReservationPage({ editing = false }: { editing?: boolean }) {
   const { t } = useLanguage()
   if (!editing) {
     const preferences = reservationPreferences(params)
-    return <ReservationWizard key={`${preferences.seating}-${preferences.occasion}`} preferences={preferences} />
+    return <ReservationWizard key={`${preferences.seating}-${preferences.occasion}-${preferences.guests}`} preferences={preferences} />
   }
   const booking = records.find(({ id }) => id === reference)
   if (booking && canManageBooking(booking)) return <ReservationWizard key={booking.id} initial={booking} />

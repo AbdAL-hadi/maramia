@@ -23,6 +23,7 @@ export function DiningOffers() {
           <div className="editorial-actions home-offer-actions">
             {campaign && <CampaignLink to={campaignPath(campaign)} campaign={campaign} className="button button--forest">{t('campaignDetails')}</CampaignLink>}
             <Link to="/offers" className="button button--line">{t('viewCampaigns')}</Link>
+            <Link to="/feast" className="button button--gold">{t('feastStart')}</Link>
             <Link to="/offers/table-quiz" className="button button--line">{t('quizTitle')}</Link>
           </div>
         </Reveal>
