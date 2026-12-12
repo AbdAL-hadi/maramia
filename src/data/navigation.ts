@@ -7,7 +7,6 @@ export const navigation = [
   { label: 'story', to: '/about' },
   { label: 'uae', to: '/uae' },
   { label: 'offers', to: '/offers' },
-  { label: 'feastTitle', to: '/feast' },
   { label: 'rewardsName', to: '/loyalty' },
   { label: 'contact', to: '/contact' },
 ] as const satisfies ReadonlyArray<{ label: CopyKey; to: string }>

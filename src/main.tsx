@@ -37,7 +37,6 @@ const ContentStudioPage = lazy(() => import('./pages/ContentStudioPage'))
 const CampaignLinksPage = lazy(() => import('./pages/CampaignLinksPage'))
 const QrStudioPage = lazy(() => import('./pages/QrStudioPage'))
 const GiftCardsPage = lazy(() => import('./pages/GiftCardsPage'))
-const FeastPage = lazy(() => import('./pages/FeastPage'))
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
 const FaqPage = lazy(() => import('./pages/FaqPage'))
@@ -57,7 +56,6 @@ root.render(
           <Route path="marketing/qr" element={<Suspense fallback={<RouteLoading />}><QrStudioPage /></Suspense>} />
           <Route element={<SiteLayout />}>
             <Route index element={<HomePage />} />
-            <Route path="feast" element={<FeastPage />} />
             <Route path="menu" element={<MenuPage />} />
             <Route path="order" element={<OrderPage />} />
             <Route path="order/:orderId" element={<OrderStatusPage />} />
