@@ -75,3 +75,35 @@ test('feast supports mobile Arabic, filtering, and carries the number of guests 
   await expect(page).toHaveURL(/\/reservation\?guests=6$/)
   await expect(page.getByRole('combobox', { name: 'عدد الضيوف' })).toHaveValue('6')
 })
+
+test('guest count grows the round table and updates place settings without resizing a selected dish', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Add Hummus', exact: true }).click()
+  const guests = page.getByRole('combobox', { name: 'Guests' })
+  const table = page.locator('.feast-table')
+  const seats = table.locator('.feast-place-setting')
+  const dish = table.getByRole('button', { name: 'Move Hummus', exact: true })
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await guests.selectOption('2')
+    await expect(seats).toHaveCount(2)
+    const small = await table.boundingBox()
+    const dishBefore = await dish.boundingBox()
+    expect(small.width).toBeCloseTo(small.height, 0)
+    await expect(table).toHaveCSS('border-radius', '50%')
+    for (const count of [3, 4, 5, 6, 7, 8]) {
+      await guests.selectOption(String(count))
+      await expect(seats).toHaveCount(count)
+    }
+    const large = await table.boundingBox()
+    expect(large.width).toBeGreaterThan(small.width * 1.25)
+    expect(large.width).toBeCloseTo(large.height, 0)
+    expect((await dish.boundingBox()).width).toBeCloseTo(dishBefore.width, 0)
+    await expect(dish).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+  await page.reload()
+  await expect(guests).toHaveValue('8')
+  await expect(seats).toHaveCount(8)
+  await expect(dish).toBeVisible()
+})

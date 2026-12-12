@@ -6,10 +6,29 @@ import { maxLineQuantity, resolveDish } from './orderMath'
 export const feastKey = 'maramia.feast.v1'
 export const feastMenu = menuCatalog.filter(({ available }) => available)
 export const feastGuests = [2, 3, 4, 5, 6, 7, 8] as const
+// The same positions drive the interactive table and the exported image.
+function ringPositions(count: number, radius: number, startAngle: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const angle = startAngle + index * 2 * Math.PI / count
+    return [50 + radius * Math.cos(angle), 50 + radius * Math.sin(angle)] as const
+  })
+}
+
+const servingRing = ringPositions(8, 24, Math.PI)
 export const feastSlots = [
-  [50, 48], [21, 43], [79, 43], [79, 70], [21, 70],
-  [50, 77], [50, 19], [26, 24], [74, 24],
-] as const
+  [50, 50] as const, servingRing[0], servingRing[4], servingRing[5], servingRing[7],
+  servingRing[6], servingRing[2], servingRing[1], servingRing[3],
+]
+export const feastDishScale = 12
+export const feastPlaceScale = 10
+
+export function feastTablePercent(guests: number) {
+  return 72 + (guests - 2) * 4.5
+}
+
+export function feastPlaceSettings(guests: number) {
+  return ringPositions(guests, 40, guests === 2 ? Math.PI : -Math.PI / 2)
+}
 
 export type FeastDish = DishSelection & { slot: number }
 export type FeastDraft = { guests: number; budget: number; dishes: FeastDish[] }

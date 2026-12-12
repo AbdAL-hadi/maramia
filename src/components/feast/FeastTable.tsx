@@ -1,14 +1,15 @@
 import { ChevronLeft, ChevronRight, Move, Plus, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import tableImage from '../../assets/feast/round-table.webp'
+import placeImage from '../../assets/feast/place-setting.webp'
 import { useLanguage } from '../../context/LanguageContext'
-import { feastSlots, type FeastDish } from '../../data/feast'
+import { feastDishScale, feastPlaceScale, feastPlaceSettings, feastSlots, feastTablePercent, type FeastDish } from '../../data/feast'
 import { resolveDish } from '../../data/orderMath'
 import type { MenuItem } from '../../types/menu'
 import { DishMedia } from '../menu/DishMedia'
 
-const backgrounds = import.meta.glob<string>('../../assets/feast/*.webp', { eager: true, import: 'default' })
-const tableImage = backgrounds['../../assets/feast/table.webp']
-const dishAsset = (id: string) => backgrounds['../../assets/feast/' + id + '.webp']
+const dishImages = import.meta.glob<string>(['../../assets/feast/*.webp', '!../../assets/feast/*table.webp', '!../../assets/feast/place-setting.webp'], { eager: true, import: 'default' })
+const dishAsset = (id: string) => dishImages['../../assets/feast/' + id + '.webp']
 export const feastDragType = 'application/x-maramia-dish'
 export const tableSize = feastSlots.length
 
@@ -33,6 +34,11 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
   const visible = dishes.filter(({ slot }) => slot >= offset && slot < offset + tableSize)
   const emptySlot = feastSlots.findIndex((_, index) => !visible.some(({ slot }) => slot === index + offset))
   const name = (item: MenuItem) => language === 'ar' ? item.nameAr : item.nameEn
+  const places = feastPlaceSettings(guests)
+  const scale = {
+    '--feast-dish-size': feastDishScale + 'cqw',
+    '--feast-place-size': feastPlaceScale + 'cqw',
+  } as CSSProperties
   const number = (n: number) => n.toLocaleString(language === 'ar' ? 'ar-AE' : 'en-AE')
 
   function point(clientX: number, clientY: number) {
@@ -54,12 +60,12 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
     return nearest
   }
 
-  return <section className="feast-table-area" aria-labelledby="feast-table-title">
+  return <section className="feast-table-area" aria-labelledby="feast-table-title" style={scale}>
     <div className="feast-table-caption">
       <h2 id="feast-table-title">{t('feastTable')}</h2>
       <span>{number(guests)} {t('feastPersons')}</span>
     </div>
-    <div ref={table} className={'feast-table' + (highlight ? ' feast-table--drop' : '')}
+    <div ref={table} className={'feast-table' + (highlight ? ' feast-table--drop' : '')} style={{ width: feastTablePercent(guests) + '%' }}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes(feastDragType)) return
         event.preventDefault()
@@ -79,7 +85,9 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
         const slot = nearestSlot(x, y, (slot) => !dishes.some((dish) => dish.slot === slot && dish !== existing))
         add(id, slot)
       }}>
-      {tableImage && <img className="feast-table-photo" src={tableImage} alt="" draggable={false} />}
+      <img className="feast-table-photo" src={tableImage} alt="" draggable={false} />
+      {places.map(([x, y], index) => <img key={index} className="feast-place-setting" src={placeImage} alt="" draggable={false}
+        style={{ left: x + '%', top: y + '%' }} />)}
       {!dishes.length && <div className="feast-table-empty">
         <Plus aria-hidden="true" size={31} />
         <strong>{t('feastEmpty')}</strong>
@@ -105,7 +113,10 @@ export function FeastTable({ dishes, guests, page, pages, setPage, add, move, re
               const start = pointer.current
               if (start?.id !== dish.itemId || Math.hypot(start.x - event.clientX, start.y - event.clientY) < 5 && !dragging) return
               const current = point(event.clientX, event.clientY)
-              setPosition({ id: dish.itemId, x: Math.max(11, Math.min(89, current.x)), y: Math.max(11, Math.min(89, current.y)) })
+              const dx = current.x - 50
+              const dy = current.y - 50
+              const scale = Math.min(1, 39 / Math.hypot(dx, dy))
+              setPosition({ id: dish.itemId, x: 50 + dx * scale, y: 50 + dy * scale })
             }}
             onPointerUp={(event) => {
               const start = pointer.current
@@ -158,25 +169,41 @@ async function loadPhoto(src: string) {
   return photo
 }
 
-export async function saveFeastImage(dishes: FeastDish[], pages: number, language: 'ar' | 'en', title: string) {
-  if (!tableImage) throw new Error('Table artwork missing')
-  const background = await loadPhoto(tableImage)
+export async function saveFeastImage(dishes: FeastDish[], pages: number, guests: number, language: 'ar' | 'en', title: string) {
+  const [background, plate] = await Promise.all([loadPhoto(tableImage), loadPhoto(placeImage)])
   const canvas = document.createElement('canvas')
   const width = 1000
-  const height = 750
+  const diameter = width * feastTablePercent(guests) / 100
+  const margin = (width - diameter) / 2
+  const stride = diameter + 26
+  const seatSize = width * feastPlaceScale / 100
   const top = 70
   canvas.width = width
-  canvas.height = top + pages * height
+  canvas.height = top + pages * stride
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Image export unavailable')
   ctx.fillStyle = '#fcf9f2'
-  ctx.fillRect(0, 0, width, top)
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.fillStyle = '#20372c'
   ctx.font = language === 'ar' ? '700 34px Cairo, sans-serif' : '500 34px "Playfair Display", Georgia, serif'
   ctx.textAlign = 'center'
   await document.fonts.load(ctx.font)
   ctx.fillText(title, width / 2, 47)
-  for (let page = 0; page < pages; page++) ctx.drawImage(background, 0, top + page * height, width, height)
+  const places = feastPlaceSettings(guests)
+  for (let page = 0; page < pages; page++) {
+    const y = top + page * stride
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(width / 2, y + diameter / 2, diameter / 2, 0, 2 * Math.PI)
+    ctx.clip()
+    ctx.fillStyle = '#5d3924'
+    ctx.fillRect(margin, y, diameter, diameter)
+    ctx.drawImage(background, margin, y, diameter, diameter)
+    ctx.restore()
+    for (const [px, py] of places) {
+      ctx.drawImage(plate, margin + diameter * px / 100 - seatSize / 2, y + diameter * py / 100 - seatSize / 2, seatSize, seatSize)
+    }
+  }
   const photos = await Promise.all(dishes.map(async (dish) => {
     const item = resolveDish(dish)?.item
     if (!item) return null
@@ -189,9 +216,9 @@ export async function saveFeastImage(dishes: FeastDish[], pages: number, languag
     if (!entry) continue
     const { dish, item, photo, sprite } = entry
     const [xPercent, yPercent] = feastSlots[dish.slot % tableSize]
-    const x = width * xPercent / 100
-    const y = top + height * (Math.floor(dish.slot / tableSize) + yPercent / 100)
-    const radius = 78
+    const x = margin + diameter * xPercent / 100
+    const y = top + stride * Math.floor(dish.slot / tableSize) + diameter * yPercent / 100
+    const radius = width * feastDishScale / 200
     ctx.save()
     if (!sprite) {
       ctx.beginPath()
@@ -211,10 +238,10 @@ export async function saveFeastImage(dishes: FeastDish[], pages: number, languag
     const labelWidth = Math.min(220, ctx.measureText(label).width + 25)
     ctx.fillStyle = '#fcf9f2'
     ctx.beginPath()
-    ctx.roundRect(x - labelWidth / 2, y + 58, labelWidth, 32, 15)
+    ctx.roundRect(x - labelWidth / 2, y + radius - 9, labelWidth, 32, 15)
     ctx.fill()
     ctx.fillStyle = '#20372c'
-    ctx.fillText(label, x, y + 80, labelWidth - 12)
+    ctx.fillText(label, x, y + radius + 13, labelWidth - 12)
   }
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('Image encoding failed')

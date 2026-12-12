@@ -117,7 +117,7 @@ export default function FeastPage() {
     setSaving(true)
     setNotice(null)
     try {
-      await saveFeastImage(dishes, pages, language, t('feastSummary'))
+      await saveFeastImage(dishes, pages, guests, language, t('feastSummary'))
     } catch {
       setNotice('feastSaveError')
     } finally {

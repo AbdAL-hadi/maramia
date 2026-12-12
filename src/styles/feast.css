@@ -38,14 +38,22 @@
 .feast-dish bdi, .feast-line bdi, .feast-muted { color: var(--muted); font-size: .85rem; }
 .feast-icon-button, .feast-pages button { display: grid; place-items: center; min-width: 36px; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; color: var(--forest); }
 .feast-icon-button:hover, .feast-pages button:hover { background: var(--cream); }
-.feast-table-area { min-width: 0; }
+.feast-table-area { container-type: inline-size; min-width: 0; }
 .feast-table-caption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block: 0 8px; }
 .feast-table-caption span, .feast-move-help { color: var(--muted); font-size: .86rem; }
 .feast-table {
-  position: relative; isolation: isolate; width: 100%; aspect-ratio: 4 / 3; overflow: hidden;
-  border-radius: 14px; background: #5d3924; box-shadow: 0 12px 34px #38281929; color: var(--paper);
+  position: relative; isolation: isolate; aspect-ratio: 1; margin-inline: auto;
+  border-radius: 50%; background: #5d3924; box-shadow: 0 12px 34px #3828193b; color: var(--paper);
+  transition: width .24s ease;
 }
-.feast-table-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .feast-table { transition: none; }
+}
+.feast-table-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+.feast-place-setting {
+  position: absolute; transform: translate(-50%, -50%); width: clamp(28px, var(--feast-place-size), 74px);
+  aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 3px 4px #1a100c82); pointer-events: none;
+}
 .feast-table--drop { outline: 3px solid #9e702b; outline-offset: 3px; }
 .feast-table-empty {
   position: absolute; inset-inline: 12%; top: 50%; transform: translateY(-50%); margin: auto; width: fit-content;
@@ -55,8 +63,8 @@
 .feast-table-empty strong { font-size: clamp(.92rem, 1.65vw, 1.4rem); }
 .feast-table-empty a { color: #f3d59e; text-decoration: underline; font-size: .87rem; }
 .feast-empty-place, .feast-placed { position: absolute; transform: translate(-50%, -50%); }
-.feast-empty-place { display: grid; place-items: center; width: 13%; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #ffefc9; background: #fcf2d63b; pointer-events: none; }
-.feast-placed { width: clamp(47px, 18%, 162px); z-index: 1; }
+.feast-empty-place { display: grid; place-items: center; width: clamp(34px, var(--feast-dish-size), 87px); aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #ffefc9; background: #fcf2d63b; pointer-events: none; }
+.feast-placed { width: clamp(34px, var(--feast-dish-size), 87px); z-index: 1; }
 .feast-placed:focus-within, .feast-placed:hover { z-index: 2; }
 .feast-placed--moving { z-index: 3; }
 .feast-move { position: relative; width: 100%; aspect-ratio: 1; display: block; cursor: grab; touch-action: none; border-radius: 50%; }
@@ -66,7 +74,7 @@
 .feast-move-icon { display: none; position: absolute; inset: 5% 5% auto auto; padding: 3px; color: var(--forest); background: var(--paper); border-radius: 50%; }
 .feast-move:focus-visible .feast-move-icon, .feast-move:hover .feast-move-icon { display: grid; }
 .feast-plate-label {
-  position: absolute; top: 89%; left: 50%; transform: translateX(-50%); display: flex; align-items: center;
+  position: absolute; top: 84%; left: 50%; transform: translateX(-50%); display: flex; align-items: center;
   padding-inline-start: 7px; border-radius: 100px; background: var(--paper); color: var(--forest);
   font-weight: 700; font-size: clamp(.66rem, 1vw, .87rem); width: max-content; max-width: 145%;
 }
@@ -117,6 +125,8 @@
   .feast-shell { width: calc(100% - 24px); }
   .feast-grid { grid-template-columns: minmax(0, 1fr); }
   .feast-table-area { grid-row: 1; }
+  .feast-plate-label { padding-inline-start: 4px; }
+  .feast-plate-label button { width: 24px; height: 26px; }
   .feast-dishes { max-height: 240px; }
   .feast-dish { grid-template-columns: 52px minmax(0, 1fr) auto; }
   .feast-lines { grid-template-columns: minmax(0, 1fr); }
