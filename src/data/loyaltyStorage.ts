@@ -1,3 +1,4 @@
+import { cleanBirthday } from './loyaltyBirthday'
 import { quizOption } from './marketingPreferences'
 import {
   maxTransactionPoints, rewardById, tierIds, visitPoints, welcomePoints,
@@ -24,7 +25,7 @@ export function cleanLoyaltyPreferences(value: unknown): LoyaltyPreferences {
 }
 
 export function parseMembership(value: unknown): LoyaltyMembership | null {
-  const { version, id, joinedAt, preferences, ledger } = record(value)
+  const { version, id, joinedAt, birthday, preferences, ledger } = record(value)
   if (version !== 1 || typeof id !== 'string' || !/^MR-[A-F0-9]{12}$/.test(id) || !timestamp(joinedAt) || !Array.isArray(ledger)) return null
   const valid = new Map<string, LoyaltyTransaction>()
   const reversals = new Set<string>()
@@ -61,5 +62,5 @@ export function parseMembership(value: unknown): LoyaltyMembership | null {
     valid.set(transaction.id, transaction)
     balance += points
   }
-  return { version, id, joinedAt, preferences: cleanLoyaltyPreferences(preferences), ledger: [...valid.values()] }
+  return { version, id, joinedAt, birthday: cleanBirthday(birthday), preferences: cleanLoyaltyPreferences(preferences), ledger: [...valid.values()] }
 }

@@ -1,4 +1,5 @@
 import type { Localized } from '../types'
+import type { Birthday } from './loyaltyBirthday'
 import type { QuizPreferences } from './marketingPreferences'
 
 export const tierIds = ['sage', 'olive', 'golden'] as const
@@ -55,6 +56,7 @@ export type LoyaltyMembership = {
   version: 1
   id: string
   joinedAt: number
+  birthday?: Birthday
   preferences: LoyaltyPreferences
   ledger: LoyaltyTransaction[]
 }

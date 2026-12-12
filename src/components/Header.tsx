@@ -39,7 +39,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
         trigger.current?.focus()
       }
     }
-    const desktop = window.matchMedia('(min-width: 1240px)')
+    const desktop = window.matchMedia('(min-width: 1340px)')
     const adjustMenu = (event: MediaQueryListEvent) => {
       if (event.matches) setOpenedAt(null)
     }

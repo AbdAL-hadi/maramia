@@ -1,5 +1,5 @@
 import { Leaf, Printer, Sprout } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import heroImage from '../assets/hospitality.webp'
 import tableImage from '../assets/hero.webp'
@@ -10,6 +10,7 @@ import roomImage from '../assets/interior.webp'
 import privateImage from '../assets/seating/private.webp'
 import { Brand, SageSprig } from '../components/Brand'
 import { EditorialHero } from '../components/experience/EditorialHero'
+import { BirthdayFields, BirthdayInvitation, BirthdaySettings, birthdayFromForm } from '../components/loyalty/LoyaltyBirthday'
 import { LoyaltyRecommendations } from '../components/loyalty/LoyaltyRecommendations'
 import { loyaltyNumber, TierProgress } from '../components/loyalty/LoyaltySummary'
 import { rewardStatusCopy } from '../components/loyalty/RewardPicker'
@@ -119,7 +120,7 @@ export default function LoyaltyPage() {
   const [sampleTier, setSampleTier] = useState<TierId | null>(null)
   const [sampleVisit, setSampleVisit] = useState(false)
   const [pending, setPending] = useState(false)
-  const [joinError, setJoinError] = useState(false)
+  const [joinError, setJoinError] = useState<'birthdayInvalid' | 'storageError'>()
   const heading = useRef<HTMLHeadingElement>(null)
   const member = sampleTier ? sampleMembership(sampleTier, Date.now(), sampleVisit) : loyalty
   const entries = member ? [...member.ledger].reverse() : []
@@ -133,11 +134,16 @@ export default function LoyaltyPage() {
     })
   }
 
-  async function join() {
+  async function join(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending) return
+    const birthday = birthdayFromForm(event.currentTarget)
+    if (birthday === null) return setJoinError('birthdayInvalid')
     setPending(true)
-    const result = await joinRewards()
+    setJoinError(undefined)
+    const result = await joinRewards(birthday)
     setPending(false)
-    setJoinError(!result)
+    setJoinError(result ? undefined : 'storageError')
     if (result) focusMember()
   }
 
@@ -150,7 +156,7 @@ export default function LoyaltyPage() {
   return <div className="editorial-page loyalty-page">
     <EditorialHero image={heroImage} variant="restaurant" label={t('heroKicker')} title={t('rewardsHero')} intro={t('rewardsIntro')}>
       {member ? <Link to="#membership" className="button button--gold">{t('rewardsCardLink')}</Link>
-        : <button className="button button--gold" type="button" disabled={pending} onClick={() => void join()}>{t('rewardsJoin')}</button>}
+        : <Link to="#membership" className="button button--gold">{t('rewardsJoin')}</Link>}
       <Link to="#loyalty-catalog" className="button button--outline">{t('rewardsView')}</Link>
     </EditorialHero>
     <section id="membership" className="editorial-section loyalty-member-section" tabIndex={-1} aria-labelledby="loyalty-member-title">
@@ -173,11 +179,17 @@ export default function LoyaltyPage() {
           </div>
         </div> : <>
           <p className="loyalty-welcome-text">{t('rewardsWelcome').replace('{points}', number(welcomePoints))}</p>
-          <button className="button button--forest" type="button" disabled={pending} onClick={() => void join()}>{t('rewardsJoin')}</button>
+          <form className="loyalty-join-form" onSubmit={(event) => void join(event)} onChange={() => setJoinError(undefined)}>
+            <BirthdayFields invalid={joinError === 'birthdayInvalid'} />
+            <button className="button button--forest" type="submit" disabled={pending}>{t('rewardsJoin')}</button>
+            {joinError && <p role="alert" className="field-error">{t(joinError)}</p>}
+          </form>
         </>}
-        {joinError && <p role="alert" className="field-error">{t('storageError')}</p>}
+        {loyalty && !sampleTier && <BirthdaySettings birthday={loyalty.birthday} />}
       </div>
     </section>
+
+    {loyalty?.birthday && !sampleTier && <BirthdayInvitation member={loyalty} />}
 
     <section className="editorial-section loyalty-tiers" aria-labelledby="loyalty-tier-title">
       <div className="container">

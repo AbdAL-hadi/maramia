@@ -122,7 +122,7 @@ main h2 { font-size: clamp(2.3rem, 4.4vw, 4.65rem); letter-spacing: -.045em; }
 }
 .brand-text small { color: #f4e3bd; font-size: .75rem; letter-spacing: .04em; }
 .desktop-nav, .header-actions { display: flex; align-items: center; }
-.desktop-nav { gap: clamp(13px, 2.1vw, 31px); white-space: nowrap; }
+.desktop-nav { gap: clamp(14px, 1.2vw, 20px); white-space: nowrap; }
 .desktop-nav a, .mobile-nav > a:not(.button) { font-size: .94rem; font-weight: 600; }
 .desktop-nav a { position: relative; padding-block: 12px; }
 .desktop-nav a:hover, .desktop-nav a[aria-current] { color: #f1d29c; }
@@ -407,13 +407,13 @@ main h2 { font-size: clamp(2.3rem, 4.4vw, 4.65rem); letter-spacing: -.045em; }
 .preview-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .preview-sprig { position: absolute; inset-inline-end: 8%; inset-block-end: 3%; width: min(33vw, 320px); height: auto; color: #7c8b6b38; z-index: -1; }
 
-@media (min-width: 1240px) and (max-width: 1379px) {
+@media (min-width: 1340px) and (max-width: 1479px) {
   .header-inner { width: calc(100% - 64px); gap: 16px; }
   .desktop-nav { gap: 14px; }
   .header-actions { gap: 12px; }
 }
 
-@media (max-width: 1239px) {
+@media (max-width: 1339px) {
   .desktop-nav { display: none; }
   .nav-trigger, .mobile-menu-shell { display: block; }
   .nav-trigger { display: grid; place-items: center; }

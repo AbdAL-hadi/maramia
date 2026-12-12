@@ -130,3 +130,26 @@
   .loyalty-member-grid:has(.loyalty-print-card) { display: block; }
   .loyalty-print-card { max-inline-size: 570px; min-block-size: 248px; color: #20392d; background: #fff; border-color: #20392d; box-shadow: none; }
 }
+
+.loyalty-join-form, .loyalty-birthday-settings { max-width: 34rem; }
+.loyalty-birthday-fields { min-width: 0; margin: 0 0 16px; padding: 12px 16px 16px; border: 1px solid var(--line); background: var(--paper); border-radius: 8px; }
+.loyalty-birthday-fields legend { padding-inline: 6px; color: var(--forest); font-weight: 700; }
+.loyalty-birthday-fields p { color: var(--muted); font-size: .9rem; margin-block: 0 12px; }
+.loyalty-birthday-selects { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
+.loyalty-birthday-selects select { min-width: 0; width: 100%; }
+.loyalty-birthday-settings { margin-block-start: 24px; }
+.loyalty-birthday-settings p[role], .loyalty-join-form p[role] { margin-block-start: 8px; }
+.loyalty-birthday-invitation {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  margin-block: 24px; padding: clamp(16px, 3vw, 32px); color: var(--paper); background: var(--forest); border-radius: 8px;
+}
+.loyalty-birthday-invitation > svg { color: var(--gold); }
+.loyalty-birthday-invitation h2 { font-size: clamp(1.3rem, 2.7vw, 2.05rem); line-height: 1.25; margin: 0 0 4px; }
+.loyalty-birthday-invitation p { margin: 0; }
+@media (max-width: 600px) {
+  .loyalty-birthday-invitation { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .loyalty-birthday-invitation .button { justify-self: start; }
+}
+@media print {
+  .loyalty-birthday-settings { display: none !important; }
+}

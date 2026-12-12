@@ -21,7 +21,7 @@ async function english(page, url = '/loyalty') {
 }
 
 async function join(page) {
-  await page.locator('.editorial-hero').getByRole('button', { name: 'Join Rewards' }).click()
+  await page.locator('.loyalty-join-form').getByRole('button', { name: 'Join Rewards' }).click()
   await expect(balance(page)).toHaveText('50')
 }
 
@@ -110,6 +110,7 @@ test('enrollment persists with one welcome award and anonymous preferences', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('MARAMIA REWARDS')
   await expect(page.locator('[data-reward]')).toHaveCount(6)
   await join(page)
+  expect((await ordering(page)).loyalty.birthday).toBeUndefined()
   const id = await page.getByTestId('loyalty-member-id').textContent()
   expect(id).toMatch(/^MR-[A-F0-9]{12}$/)
   await expect(page.getByTestId('loyalty-card')).toHaveAttribute('data-tier', 'sage')
@@ -135,7 +136,7 @@ test('rapid enrollment from two tabs creates one shared membership and one welco
   const second = await context.newPage()
   await second.clock.setFixedTime(new Date(clock))
   await second.goto('/loyalty')
-  const control = (tab) => tab.locator('.editorial-hero').getByRole('button', { name: 'Join Rewards' })
+  const control = (tab) => tab.locator('.loyalty-join-form').getByRole('button', { name: 'Join Rewards' })
   const buttons = await Promise.all([control(page).elementHandle(), control(second).elementHandle()])
   await Promise.all(buttons.map((button) => button.evaluate((element) => element.click())))
   await expect(balance(page)).toHaveText('50')
@@ -453,7 +454,9 @@ for (const language of ['ar', 'en']) {
     expect(loaded.every(Boolean)).toBe(true)
     await page.goto('/menu?dish=hummus')
     const add = language === 'ar' ? 'أضف إلى السلة' : 'Add to Cart'
-    await page.getByRole('dialog').getByRole('button', { name: add, exact: true }).click()
+    const dish = page.getByRole('dialog')
+    await dish.getByRole('button', { name: add, exact: true }).click()
+    await expect(dish.locator('.dish-cart-feedback')).toHaveText(language === 'ar' ? 'أُضيف الطبق إلى سلتك.' : 'Added to your cart.')
     await page.goto('/order?reward=golden-table')
     await expect(page.locator('.checkout-reward-selection')).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr')
@@ -465,3 +468,66 @@ for (const language of ['ar', 'en']) {
     expect(failures).toEqual([])
   })
 }
+
+test('birthday is optional, validates calendar dates, and can be edited or removed locally', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await english(page)
+  await page.locator('.editorial-hero').getByRole('link', { name: 'Join Rewards' }).click()
+  await expect(page).toHaveURL(/#membership$/)
+  const joinForm = page.locator('.loyalty-join-form')
+  await joinForm.getByRole('combobox', { name: 'Day', exact: true }).selectOption('31')
+  await joinForm.getByRole('combobox', { name: 'Month', exact: true }).selectOption('2')
+  await joinForm.getByRole('button', { name: 'Join Rewards' }).click()
+  await expect(joinForm.getByRole('alert')).toContainText('Choose a valid day and month')
+  await joinForm.getByRole('combobox', { name: 'Day', exact: true }).selectOption('29')
+  await joinForm.getByRole('button', { name: 'Join Rewards' }).click()
+  await expect(balance(page)).toHaveText('50')
+  expect((await ordering(page)).loyalty.birthday).toEqual({ month: 2, day: 29 })
+  const settings = page.locator('.loyalty-birthday-settings')
+  await settings.getByRole('combobox', { name: 'Month', exact: true }).selectOption('12')
+  await settings.getByRole('button', { name: 'Save Birthday', exact: true }).click()
+  await expect(settings.getByRole('status')).toContainText('Your birthday was saved')
+  await page.reload()
+  await expect(settings.getByRole('combobox', { name: 'Day', exact: true })).toHaveValue('29')
+  await expect(settings.getByRole('combobox', { name: 'Month', exact: true })).toHaveValue('12')
+  expect(JSON.stringify(await analytics(page))).not.toContain('"birthday"')
+  await settings.getByRole('button', { name: 'Remove Birthday', exact: true }).click()
+  await expect(settings.getByRole('status')).toContainText('Your birthday was removed')
+  await expect(settings.getByRole('combobox', { name: 'Day', exact: true })).toHaveValue('')
+  expect((await ordering(page)).loyalty.birthday).toBeUndefined()
+})
+
+test('birthday invitation needs three recent visits and opens birthday reservations', async ({ page }) => {
+  await english(page, '/')
+  const now = '2026-12-26T10:00:00Z'
+  await page.clock.setFixedTime(new Date(now))
+  const visit = (id, date) => ({
+    type: 'visit', points: 50, timestamp: Date.parse(date),
+    reference: 'MRA-R-' + String(id).padStart(12, '0'),
+  })
+  const entries = [
+    visit(1, '2026-08-26T10:00:00Z'),
+    visit(2, '2026-09-26T10:00:00Z'),
+    visit(3, '2026-06-25T19:59:59Z'),
+  ]
+  const setMembership = (ledger) => page.evaluate(({ key, ledger }) => localStorage.setItem(key, JSON.stringify({
+    orders: [], cart: [], loyalty: {
+      version: 1, id: 'MR-A00000000001', joinedAt: Date.parse('2026-06-01T00:00:00Z'),
+      preferences: {}, birthday: { month: 1, day: 2 }, ledger,
+    },
+  })), { key: orderingKey, ledger })
+  await setMembership(entries)
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Book Your Birthday Table' })).toHaveCount(0)
+  await setMembership([...entries, visit(4, '2026-06-25T20:00:00Z')])
+  await page.reload()
+  const invite = page.getByRole('link', { name: 'Book Your Birthday Table' })
+  await expect(invite).toBeVisible()
+  await page.clock.setFixedTime(new Date('2026-12-25T10:00:00Z'))
+  await page.reload()
+  await expect(invite).toHaveCount(0)
+  await page.clock.setFixedTime(new Date(now))
+  await page.reload()
+  await invite.click()
+  await expect(page).toHaveURL(/\/reservation\?occasion=birthday$/)
+})

@@ -5,6 +5,7 @@ import {
 } from '../data/orderMath'
 import { loadOrdering, maxDemoOrders, orderingStorageKey, type OrderingState } from '../data/orderingStorage'
 import { completedOrderStage, earnsPoints, membershipTotals, rewardById, visitPoints, welcomePoints, type LoyaltyMembership, type LoyaltyPreferences, type LoyaltyTransaction } from '../data/loyalty'
+import { cleanBirthday, type Birthday } from '../data/loyaltyBirthday'
 import { cleanLoyaltyPreferences } from '../data/loyaltyStorage'
 import { currentEventAttribution, recordEvent, type EventAttribution } from '../data/marketingAnalytics'
 import { loadBookings, reservationStorageKey } from '../data/reservationStorage'
@@ -27,7 +28,8 @@ type Ordering = OrderingState & {
   clear: () => Promise<void>
   createOrder: (fulfillment: Fulfillment, payment: PaymentMethod, code: string, rewardId?: string) => Promise<OrderResult>
   advance: (id: string, expectedStage: number) => Promise<boolean>
-  joinRewards: () => Promise<boolean>
+  joinRewards: (birthday?: Birthday) => Promise<boolean>
+  saveBirthday: (birthday?: Birthday) => Promise<boolean>
   saveLoyaltyPreferences: (preferences: LoyaltyPreferences) => Promise<boolean>
   completeVisit: (reference: string) => Promise<VisitResult>
 }
@@ -213,7 +215,7 @@ export function OrderingProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  function joinRewards() {
+  function joinRewards(birthday?: Birthday) {
     return mutate(false, (snapshot) => {
       if (snapshot.loyalty) {
         setState(snapshot)
@@ -221,13 +223,20 @@ export function OrderingProvider({ children }: { children: ReactNode }) {
       }
       const joinedAt = Date.now()
       const loyalty: LoyaltyMembership = {
-        version: 1, id: 'MR-' + randomId(6).toUpperCase(), joinedAt, preferences: {},
+        version: 1, id: 'MR-' + randomId(6).toUpperCase(), joinedAt, birthday: cleanBirthday(birthday), preferences: {},
         ledger: [{ id: 'welcome', type: 'welcome', points: welcomePoints, timestamp: joinedAt }],
       }
       if (!commit({ ...snapshot, loyalty })) return false
       void recordEvent('loyalty_join', { tier: 'sage' })
       void recordEvent('loyalty_welcome', { tier: 'sage', points: welcomePoints })
       return true
+    })
+  }
+
+  function saveBirthday(birthday?: Birthday) {
+    return mutate(false, (snapshot) => {
+      if (!snapshot.loyalty) return false
+      return commit({ ...snapshot, loyalty: { ...snapshot.loyalty, birthday: cleanBirthday(birthday) } })
     })
   }
 
@@ -264,7 +273,7 @@ export function OrderingProvider({ children }: { children: ReactNode }) {
       ...state,
       itemCount: state.cart.reduce((count, line) => count + line.quantity, 0),
       subtotal: calculateSubtotal(state.cart),
-      add: (selection) => addMany([selection]), addMany, update, createOrder, advance, joinRewards, saveLoyaltyPreferences, completeVisit,
+      add: (selection) => addMany([selection]), addMany, update, createOrder, advance, joinRewards, saveBirthday, saveLoyaltyPreferences, completeVisit,
       remove: (id) => changeCart((cart) => cart.filter((line) => line.id !== id)),
       clear: () => changeCart(() => []),
     }}>
