@@ -61,7 +61,7 @@ export const faqs: readonly FaqEntry[] = [
   },
   {
     id: 'rewards', path: '/loyalty', link: { ar: 'عرض المكافآت', en: 'View Maramia Rewards' },
-    question: { ar: 'كيف تعمل مكافآت ميرامية؟', en: 'How do I earn and use Maramia Rewards?' },
+    question: { ar: 'كيف تعمل مكافآت ميرمية؟', en: 'How do I earn and use Maramia Rewards?' },
     answer: { ar: 'تحصلون على ' + welcome.ar + ' نقطة عند إنشاء العضوية المحلية. تُكسب الطلبات المكتملة نقاطًا، ويمكن اختيار مكافأة واحدة أو رمز ترويجي واحد عند الدفع التجريبي.',
       en: 'Joining in this browser gives ' + welcome.en + ' welcome points. Completed orders earn qualifying points. At demo checkout, choose one reward or one promo code.' },
   },

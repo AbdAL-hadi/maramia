@@ -36,9 +36,9 @@ export type Campaign = {
 export const campaigns: readonly Campaign[] = [
   {
     id: 'welcome', slug: 'welcome-to-maramia', category: 'welcome', image: welcomeImage, code: 'WELCOME20',
-    name: { ar: 'أهلًا بكم في ميرامية', en: 'Welcome to Maramia' },
-    description: { ar: 'تعرّفوا إلى مائدة ميرامية مع الحمّص والمسخّن والكنافة النابلسية، واستخدموا رمز الترحيب في طلبكم التجريبي.', en: 'Get to know the Maramia table with hummus, musakhan, and Nabulsi knafeh. Try the welcome code on your demo order.' },
-    audience: { ar: 'للضيوف الذين يجرّبون ميرامية لأول مرة', en: 'For guests trying Maramia for the first time' },
+    name: { ar: 'أهلًا بكم في ميرمية', en: 'Welcome to Maramia' },
+    description: { ar: 'تعرّفوا إلى مائدة ميرمية مع الحمّص والمسخّن والكنافة النابلسية، واستخدموا رمز الترحيب في طلبكم التجريبي.', en: 'Get to know the Maramia table with hummus, musakhan, and Nabulsi knafeh. Try the welcome code on your demo order.' },
+    audience: { ar: 'للضيوف الذين يجرّبون ميرمية لأول مرة', en: 'For guests trying Maramia for the first time' },
     dishes: ['hummus', 'chicken-musakhan', 'nabulsi-knafeh'], primary: 'order', secondary: 'menu',
     starts: null, ends: null, active: true, channel: 'instagram', attribution: 'maramia_launch',
   },
@@ -60,7 +60,7 @@ export const campaigns: readonly Campaign[] = [
   },
   {
     id: 'mezze', slug: 'maramia-mezze-night', category: 'dining', image: mezzeImage, code: 'SALIM10',
-    name: { ar: 'أمسية المقبلات في ميرامية', en: 'Maramia Mezze Night' },
+    name: { ar: 'أمسية المقبلات في ميرمية', en: 'Maramia Mezze Night' },
     description: { ar: 'تشاركوا الحمّص والمتبّل والمقبّلات الساخنة، ثم اختموا المائدة بكأس من شاي الأعشاب.', en: 'Make it a mezze night. Pass around hummus, smoky moutabal, and hot mezze, then stay for a glass of herbal tea.' },
     audience: { ar: 'للأصدقاء ومحبّي الأطباق المشتركة', en: 'For friends and anyone who likes to share' },
     dishes: ['hummus', 'moutabal', 'falafel', 'batata-harra'], seating: 'terrace', occasion: 'casual', primary: 'reserve', secondary: 'experience',
@@ -76,7 +76,7 @@ export const campaigns: readonly Campaign[] = [
   },
   {
     id: 'celebrations', slug: 'celebrations-at-maramia', category: 'occasions', image: celebrationImage, code: null,
-    name: { ar: 'احتفالات ميرامية', en: 'Celebrations at Maramia' },
+    name: { ar: 'احتفالات ميرمية', en: 'Celebrations at Maramia' },
     description: { ar: 'اختاروا جلسة للقاء خاص، أو عيد ميلاد، أو ذكرى سنوية، وابدؤوا بتحديد المناسبة في نموذج الحجز.', en: 'Choose a quieter setting for a birthday, anniversary, or private gathering. Start with the occasion and choose a table that fits your group.' },
     audience: { ar: 'للاحتفالات واللقاءات الخاصة', en: 'For celebrations and private gatherings' },
     dishes: ['mixed-grill', 'fattoush', 'nabulsi-knafeh'], seating: 'private', occasion: 'celebration', primary: 'reserve', secondary: 'experience',

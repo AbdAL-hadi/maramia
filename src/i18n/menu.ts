@@ -1,7 +1,7 @@
 import type { Localized } from '../types'
 
 export const menuCopy = {
-  menuPageTitle: { ar: 'قائمة ميرامية', en: 'The Maramia Menu' },
+  menuPageTitle: { ar: 'قائمة ميرمية', en: 'The Maramia Menu' },
   menuIntro: { ar: 'مقبلات للمشاركة، ومشاوي على الفحم، وأطباق فلسطينية تستحقّ أن نتمهّل عندها.', en: 'Mezze for the table, charcoal grills, and Palestinian dishes worth lingering over.' },
   browseMenu: { ar: 'تصفّح القائمة', en: 'Browse the Menu' },
   menuCategories: { ar: 'أقسام القائمة', en: 'Menu Categories' },

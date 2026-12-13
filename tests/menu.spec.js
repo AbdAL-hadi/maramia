@@ -252,7 +252,7 @@ test('language switching translates the route and retains filters and preference
   await expect(page.getByRole('heading', { name: 'The Maramia Menu' })).toBeVisible()
   await page.locator('header').getByRole('button', { name: 'التبديل إلى العربية' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.getByRole('heading', { name: 'قائمة ميرامية' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'قائمة ميرمية' })).toBeVisible()
 })
 
 test('mobile Arabic category navigation stays sticky and can reach the final category', async ({ page }) => {

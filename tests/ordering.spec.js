@@ -212,7 +212,7 @@ test('Arabic pickup uses the chosen time and a pickup-specific timeline', async 
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await page.getByRole('radio', { name: 'استلام من المطعم', exact: true }).check()
   await expect(page.getByLabel('الإمارة', { exact: true })).toBeHidden()
-  await expect(page.getByText('ميرامية الإمارات · موقع مقترح')).toBeVisible()
+  await expect(page.getByText('ميرمية الإمارات · موقع مقترح')).toBeVisible()
   await page.locator(checkoutForm).getByLabel('الاسم الكامل').fill('ضيف تجريبي')
   await page.getByLabel('رقم الهاتف الإماراتي').fill('٠٥٠ ١٢٣ ٤٥٦٧')
   await page.locator(checkoutForm).getByLabel('البريد الإلكتروني').fill('pickup@example.test')

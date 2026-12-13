@@ -27,7 +27,7 @@ test('public head tags and sharing assets survive direct access and bilingual 40
   expect(response.ok()).toBeTruthy()
   const html = await response.text()
   expect(html).toContain('<meta name="robots" content="noindex, nofollow"')
-  expect(html).toContain('<meta property="og:title" content="ميرامية الإمارات | Maramia UAE"')
+  expect(html).toContain('<meta property="og:title" content="ميرمية الإمارات | Maramia UAE"')
   expect(html).toContain('/maramia-share.jpg')
   for (const [url, contentType] of [['/robots.txt', 'text/plain'], ['/maramia.svg', 'image/svg+xml'], ['/maramia-share.jpg', 'image/jpeg']]) {
     const asset = await request.get(url)
@@ -37,7 +37,7 @@ test('public head tags and sharing assets survive direct access and bilingual 40
   await page.goto('/reservation/invalid/unrecognized')
   const heading = page.getByRole('main').getByRole('heading', { level: 1 })
   await expect(heading).toHaveText('الصفحة غير موجودة')
-  await expect(page).toHaveTitle('الصفحة غير موجودة | ميرامية الإمارات')
+  await expect(page).toHaveTitle('الصفحة غير موجودة | ميرمية الإمارات')
   await page.getByRole('banner').getByRole('button', { name: 'Switch to English' }).click()
   await expect(heading).toHaveText('Page not found')
   await expect(page).toHaveTitle('Page not found | Maramia UAE')
