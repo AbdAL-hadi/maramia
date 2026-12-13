@@ -81,7 +81,7 @@ export const menuCatalog = [
       ingredients: { ar: ['طماطم', 'شبت', 'فلفل حار', 'ثوم', 'طحينة', 'ليمون', 'زيت زيتون'], en: ['Tomatoes', 'Dill', 'Chilli', 'Garlic', 'Tahini', 'Lemon', 'Olive oil'] },
     },
     {
-      id: 'maramia-salad', nameAr: 'سلطة مرامية', nameEn: 'Maramia Salad', priceAED: 38, vegetarian: true,
+      id: 'maramia-salad', nameAr: 'سلطة ميرامية', nameEn: 'Maramia Salad', priceAED: 38, vegetarian: true,
       descriptionAr: 'أوراق خضراء وطماطم وبصل أخضر مع البقدونس والنعناع والزعتر والميرمية، بتتبيلة الليمون وزيت الزيتون.',
       descriptionEn: 'Mixed leaves, tomato and spring onion with parsley, mint, thyme and sage in a lemon and olive oil dressing.',
       ingredients: { ar: ['أوراق سلطة', 'طماطم', 'بقدونس', 'بصل أخضر', 'نعناع', 'ليمون', 'زيت زيتون', 'زعتر', 'ميرمية'], en: ['Mixed leaves', 'Tomatoes', 'Parsley', 'Spring onion', 'Mint', 'Lemon', 'Olive oil', 'Thyme', 'Sage'] },

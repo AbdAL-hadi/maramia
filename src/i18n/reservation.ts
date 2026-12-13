@@ -2,9 +2,9 @@ import type { Localized } from '../types'
 import type { ExperienceRequest, Occasion, SeatingZone, TableState } from '../types/reservation'
 
 export const reservationCopy = {
-  reservationDemo: { ar: 'تجربة حجز في مرامية الإمارات', en: 'Maramia UAE · Reservation Demo' },
+  reservationDemo: { ar: 'تجربة حجز في ميرامية الإمارات', en: 'Maramia UAE · Reservation Demo' },
   reservationLoading: { ar: 'جارٍ تحميل الحجز…', en: 'Loading reservations…' },
-  reservationHeading: { ar: 'مائدتك في مرامية', en: 'Your Table at Maramia' },
+  reservationHeading: { ar: 'مائدتك في ميرامية', en: 'Your Table at Maramia' },
   reservationIntro: { ar: 'اختر موعد زيارتك، وحدّد مائدتك على المخطّط، وشاركنا تفاصيل المناسبة.', en: 'Choose a visit time, pick your table on the floor plan, and tell us what brings you in.' },
   reservationEditHeading: { ar: 'عدّل حجزك التجريبي', en: 'Edit Your Demo Reservation' },
   reservationEditIntro: { ar: 'اختر موعدًا أو مائدة أخرى لحجزك المحفوظ في هذا المتصفح.', en: 'Choose a new time or table for the reservation saved in this browser.' },
@@ -94,9 +94,9 @@ export const reservationCopy = {
   reservationMissing: { ar: 'الحجز التجريبي غير متاح', en: 'Demo Reservation Unavailable' },
   reservationCalendar: { ar: 'أضف إلى التقويم', en: 'Add to Calendar' },
   reservationViewMenu: { ar: 'عرض القائمة', en: 'View Menu' },
-  reservationCalendarTitle: { ar: 'مرامية الإمارات · حجز تجريبي', en: 'Maramia UAE · Demo Reservation' },
-  reservationMezze: { ar: 'أمسية مقبّلات في مرامية', en: 'A Mezze Night at Maramia' },
-  reservationMezzeIntro: { ar: 'ابدأ بأطباق للمشاركة واختمها بحلوى أو شاي الميرمية. استكشف تجربة أمسية المقبّلات في مرامية.', en: 'Start with plates for sharing and stay for dessert or sage tea. Explore Maramia’s mezze-night dining offer.' },
+  reservationCalendarTitle: { ar: 'ميرامية الإمارات · حجز تجريبي', en: 'Maramia UAE · Demo Reservation' },
+  reservationMezze: { ar: 'أمسية مقبّلات في ميرامية', en: 'A Mezze Night at Maramia' },
+  reservationMezzeIntro: { ar: 'ابدأ بأطباق للمشاركة واختمها بحلوى أو شاي الميرمية. استكشف تجربة أمسية المقبّلات في ميرامية.', en: 'Start with plates for sharing and stay for dessert or sage tea. Explore Maramia’s mezze-night dining offer.' },
   reservationExploreOffers: { ar: 'استكشف عروض الطعام', en: 'Explore Dining Offers' },
   reservationPairings: { ar: 'اقتراحات لمائدتك', en: 'Suggested for Your Table' },
 } satisfies Record<string, Localized>
@@ -109,7 +109,7 @@ export const zoneNames = {
 } satisfies Record<SeatingZone, Localized>
 
 export const zoneDescriptions = {
-  main: { ar: 'أقواس حجرية وخضرة دافئة في قلب مرامية.', en: 'Sandstone arches and botanical details at the heart of Maramia.' },
+  main: { ar: 'أقواس حجرية وخضرة دافئة في قلب ميرامية.', en: 'Sandstone arches and botanical details at the heart of Maramia.' },
   family: { ar: 'مقاعد رحبة ومائدة للّقاءات العائلية.', en: 'Roomier seating for family gatherings and shared plates.' },
   terrace: { ar: 'جلسة مقترحة في الهواء الطلق تستلهم أمسيات الإمارات.', en: 'An open-air concept inspired by evenings in the Emirates.' },
   private: { ar: 'جلسة حميمة للاحتفالات واللقاءات الخاصة.', en: 'An intimate setting for celebrations and quieter gatherings.' },

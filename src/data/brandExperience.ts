@@ -159,7 +159,7 @@ export const diningExperiences: readonly Experience[] = [
   },
   {
     id: 'date-night', image: privateDining, seating: 'private', occasion: 'casual',
-    title: { ar: 'أمسية لشخصين في مرامية', en: 'Maramia Date Night' },
+    title: { ar: 'أمسية لشخصين في ميرامية', en: 'Maramia Date Night' },
     description: { ar: 'إضاءة خافتة وجلسة أهدأ لطبق مشوي وحلوى تتقاسمانها على مهل.', en: 'Low light and a quieter setting for grilled lamb, a dessert to share, and time to finish a glass of tea.' },
     dishes: ['grilled-lamb-fillet', 'nabulsi-knafeh', 'herbal-tea'],
   },

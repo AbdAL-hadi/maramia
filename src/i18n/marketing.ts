@@ -46,7 +46,7 @@ export const preferenceHeadings: Record<QuizField, Localized> = {
 
 export const marketingCopy = {
   offersHeadline: { ar: 'تجارب تجمعنا حول المائدة', en: 'Good things to share' },
-  offersIntro: { ar: 'عروض مرامية وتجاربها المقترحة، من لقمة الترحيب الأولى إلى أمسية مع الأهل والأصدقاء.', en: 'Maramia offers and dining ideas, from a first taste of the menu to an evening around the table with friends.' },
+  offersIntro: { ar: 'عروض ميرامية وتجاربها المقترحة، من لقمة الترحيب الأولى إلى أمسية مع الأهل والأصدقاء.', en: 'Maramia offers and dining ideas, from a first taste of the menu to an evening around the table with friends.' },
   viewCampaigns: { ar: 'تصفّح العروض', en: 'Browse Offers' },
   campaignFeatured: { ar: 'العرض المختار', en: 'Featured Offer' },
   campaignAvailable: { ar: 'العروض والتجارب', en: 'Explore Offers and Experiences' },
@@ -101,7 +101,7 @@ export const marketingCopy = {
   quizPriceLight: { ar: 'نحو ٦٥ درهمًا للفرد', en: 'Around AED 65 per person' },
   quizPriceBalanced: { ar: 'نحو ١٠٠ درهم للفرد', en: 'Around AED 100 per person' },
   quizPriceGenerous: { ar: 'نحو ١٥٠ درهمًا للفرد', en: 'Around AED 150 per person' },
-  signupTitle: { ar: 'اختاروا ما يهمّكم من مرامية', en: 'Tell us what you’d like to hear about' },
+  signupTitle: { ar: 'اختاروا ما يهمّكم من ميرامية', en: 'Tell us what you’d like to hear about' },
   signupFood: { ar: 'الأطباق المفضّلة (اختياري)', en: 'Food interests (optional)' },
   signupOccasion: { ar: 'مناسبات الجلوس (اختياري)', en: 'Dining occasions (optional)' },
   signupOptional: { ar: 'بلا تفضيل', en: 'No preference' },

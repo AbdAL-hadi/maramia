@@ -3,6 +3,20 @@ import { expect, test } from '@playwright/test'
 const catalog = (page) => page.locator('.menu-page-grid')
 const cards = (page) => catalog(page).locator('[data-dish]')
 const dish = (page, slug) => catalog(page).locator(`[data-dish="${slug}"]`)
+const pageButtons = (page) => page.locator('.menu-pagination').getByRole('button')
+
+async function collectPages(page, read) {
+  const pageCount = await pageButtons(page).count()
+  if (!pageCount) return read()
+  const data = []
+  for (let index = 0; index < pageCount; index++) {
+    const button = pageButtons(page).nth(index)
+    if (index) await button.click()
+    await expect(button).toHaveAttribute('aria-current', 'page')
+    data.push(...await read())
+  }
+  return data
+}
 
 async function selectEnglish(page) {
   await page.locator('header').getByRole('button', { name: 'Switch to English' }).click()
@@ -16,7 +30,13 @@ async function openEnglishMenu(page) {
 
 test('all 49 items are represented in eight categories', async ({ page }) => {
   await openEnglishMenu(page)
-  await expect(cards(page)).toHaveCount(49)
+  await expect(cards(page)).toHaveCount(6)
+  await expect(pageButtons(page)).toHaveCount(9)
+  const slugs = () => cards(page).evaluateAll((nodes) => nodes.map((node) => node.dataset.dish))
+  const fullMenu = await collectPages(page, slugs)
+  expect(fullMenu).toHaveLength(49)
+  expect(new Set(fullMenu).size).toBe(49)
+  await expect(cards(page)).toHaveCount(1)
   const categories = page.getByRole('group', { name: 'Menu Categories' })
   await expect(categories.getByRole('button')).toHaveCount(9)
   for (const [name, count] of [
@@ -27,7 +47,10 @@ test('all 49 items are represented in eight categories', async ({ page }) => {
     const button = categories.getByRole('button', { name, exact: true })
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect(cards(page)).toHaveCount(count)
+    await expect(cards(page)).toHaveCount(Math.min(count, 6))
+    const items = await collectPages(page, slugs)
+    expect(items).toHaveLength(count)
+    expect(items.every((slug) => fullMenu.includes(slug))).toBe(true)
   }
 })
 
@@ -58,10 +81,14 @@ test('Arabic is the default and search tolerates vowel marks and elongation', as
 test('vegetarian filter shows only the 19 source-marked dishes', async ({ page }) => {
   await openEnglishMenu(page)
   await page.getByRole('checkbox', { name: 'Vegetarian Only' }).check()
-  await expect(cards(page)).toHaveCount(19)
-  await expect(catalog(page).locator('.vegetarian-tag')).toHaveCount(19)
-  await expect(dish(page, 'garlic-sauce')).toHaveCount(0)
-  await expect(dish(page, 'chicken-maftoul')).toHaveCount(0)
+  await expect(pageButtons(page)).toHaveCount(4)
+  const items = await collectPages(page, () => cards(page).evaluateAll((nodes) => nodes.map((node) => ({
+    slug: node.dataset.dish, tagged: Boolean(node.querySelector('.vegetarian-tag')),
+  }))))
+  expect(items).toHaveLength(19)
+  expect(items.every(({ tagged }) => tagged)).toBe(true)
+  expect(items.map(({ slug }) => slug)).not.toContain('garlic-sauce')
+  expect(items.map(({ slug }) => slug)).not.toContain('chicken-maftoul')
 })
 
 test('price sorting orders the full results numerically in either direction', async ({ page }) => {
@@ -69,11 +96,13 @@ test('price sorting orders the full results numerically in either direction', as
   const sort = page.getByRole('combobox', { name: 'Sort Menu' })
   const prices = () => cards(page).evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute('data-price'))))
   await sort.selectOption('price-asc')
-  const ascending = await prices()
+  const ascending = await collectPages(page, prices)
+  expect(ascending).toHaveLength(49)
   expect(ascending[0]).toBe(8)
   expect(ascending).toEqual([...ascending].sort((a, b) => a - b))
   await sort.selectOption('price-desc')
-  const descending = await prices()
+  const descending = await collectPages(page, prices)
+  expect(descending).toHaveLength(49)
   expect(descending[0]).toBe(110)
   expect(descending).toEqual([...descending].sort((a, b) => b - a))
 })
@@ -92,10 +121,41 @@ test('combined filters, empty results and reset work together', async ({ page })
   await search.fill('green apples from mars')
   await expect(page.getByRole('heading', { name: 'No menu items found' })).toBeVisible()
   await page.locator('.menu-empty').getByRole('button', { name: 'Reset Filters' }).click()
-  await expect(cards(page)).toHaveCount(49)
+  await expect(cards(page)).toHaveCount(6)
+  await expect(pageButtons(page).first()).toHaveAttribute('aria-current', 'page')
   await expect(search).toBeFocused()
   await expect(search).toHaveValue('')
   await expect(page.getByRole('checkbox', { name: 'Vegetarian Only' })).not.toBeChecked()
+})
+
+test('page numbers support keyboard navigation, dish history and filter resets', async ({ page }) => {
+  await page.goto('/menu?utm_source=instagram')
+  await selectEnglish(page)
+  const pages = page.getByRole('navigation', { name: 'Menu Pages' })
+  const second = pages.getByRole('button', { name: 'Page 2', exact: true })
+  await second.focus()
+  await page.keyboard.press('Enter')
+  await expect(second).toHaveAttribute('aria-current', 'page')
+  const status = page.locator('.menu-results-meta').getByRole('status')
+  await expect(status).toHaveText('Showing 7–12 of 49 items')
+  await expect(status).toBeFocused()
+  const detailLink = cards(page).first().getByRole('link')
+  await detailLink.click()
+  const detailUrl = new URL(page.url())
+  expect(detailUrl.searchParams.get('page')).toBe('2')
+  expect(detailUrl.searchParams.get('utm_source')).toBe('instagram')
+  expect(detailUrl.searchParams.has('dish')).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(detailLink).toBeFocused()
+  await expect(second).toHaveAttribute('aria-current', 'page')
+  await page.goBack()
+  await expect(pages.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute('aria-current', 'page')
+  await page.goForward()
+  await expect(second).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('searchbox', { name: 'Search the Menu' }).fill('mousakhan')
+  await expect(cards(page)).toHaveCount(1)
+  await expect(pages).toHaveCount(0)
+  await expect(page).toHaveURL(/\/menu\?utm_source=instagram$/)
 })
 
 test('dish dialog shows ingredients and restores focus on Escape', async ({ page }) => {
@@ -120,6 +180,7 @@ test('dish dialog shows ingredients and restores focus on Escape', async ({ page
 
 test('portion, quantity and special instructions are editable in the selection preview', async ({ page }) => {
   await openEnglishMenu(page)
+  await page.getByRole('button', { name: 'Charcoal Grill', exact: true }).click()
   await dish(page, 'charcoal-chicken').getByRole('link').click()
   const dialog = page.getByRole('dialog', { name: 'Charcoal-Grilled Chicken' })
   await expect(dialog.getByRole('radio', { name: /Half Chicken/ })).toBeChecked()
@@ -191,13 +252,14 @@ test('language switching translates the route and retains filters and preference
   await expect(page.getByRole('heading', { name: 'The Maramia Menu' })).toBeVisible()
   await page.locator('header').getByRole('button', { name: 'التبديل إلى العربية' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.getByRole('heading', { name: 'قائمة مرامية' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'قائمة ميرامية' })).toBeVisible()
 })
 
 test('mobile Arabic category navigation stays sticky and can reach the final category', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/menu')
-  await expect(cards(page)).toHaveCount(49)
+  await expect(cards(page)).toHaveCount(6)
+  await expect(page.getByRole('navigation', { name: 'صفحات القائمة' }).getByRole('button', { name: 'الصفحة ١', exact: true })).toHaveAttribute('aria-current', 'page')
   await page.evaluate(() => window.scrollTo(0, 920))
   const header = page.locator('.site-header')
   await expect(header).toHaveClass(/site-header--solid/)
@@ -209,7 +271,7 @@ test('mobile Arabic category navigation stays sticky and can reach the final cat
   await categoryTrack.getByRole('button', { name: 'مشروبات ساخنة' }).click()
   await expect(cards(page)).toHaveCount(2)
   await page.getByRole('button', { name: 'إعادة ضبط الفلاتر' }).click()
-  await expect(cards(page)).toHaveCount(49)
+  await expect(cards(page)).toHaveCount(6)
   expect(await categoryTrack.evaluate((node) => node.scrollLeft)).toBe(0)
 })
 
@@ -245,16 +307,16 @@ for (const language of ['ar', 'en']) {
       await expect(dialog).toHaveCount(0)
     }
 
-    const decoded = await catalog(page).locator('img').evaluateAll(async (images) => {
-      return Promise.all(images.map(async (image) => {
-        image.loading = 'eager'
-        await image.decode()
-        return image.naturalWidth
-      }))
-    })
-    expect(decoded).toHaveLength(48)
-    expect(decoded.every(Boolean)).toBe(true)
-    await expect(catalog(page).locator('.dish-image-fallback')).toHaveCount(1)
+    const decoded = await collectPages(page, () => cards(page).evaluateAll(async (nodes) => Promise.all(nodes.map(async (node) => {
+      const image = node.querySelector('img')
+      if (!image) return { fallback: Boolean(node.querySelector('.dish-image-fallback')) }
+      image.loading = 'eager'
+      await image.decode()
+      return { width: image.naturalWidth }
+    }))))
+    expect(decoded.filter(({ width }) => width > 0)).toHaveLength(48)
+    expect(decoded.filter(({ fallback }) => fallback)).toHaveLength(1)
+    expect(decoded).toHaveLength(49)
     expect(failures).toEqual([])
   })
 }

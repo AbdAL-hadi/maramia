@@ -92,10 +92,25 @@
 .menu-vegetarian:has(input:checked) { background: #e7ebdf; border-color: var(--sage); }
 .menu-results-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-block: 12px 20px; color: var(--muted); font-size: .94rem; }
 .menu-results-meta bdi { font-weight: 700; margin-inline-start: 4px; }
+.menu-results-meta [role="status"] { scroll-margin-block-start: calc(var(--header-height) + var(--category-height) + 23px); }
 .menu-reset { min-block-size: 44px; color: var(--forest); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .menu-reset:disabled { color: var(--muted); opacity: .65; text-decoration: none; }
 .menu-page-grid { gap: clamp(25px, 3.2vw, 48px) clamp(18px, 3vw, 42px); }
 .menu-page-grid .dish-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.menu-pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block-start: clamp(24px, 4vw, 44px); }
+.menu-pagination button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--forest);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.menu-pagination button:hover { border-color: var(--forest); }
+.menu-pagination button[aria-current="page"] { border-color: var(--forest); background: var(--forest); color: var(--paper); }
 .menu-pricing-note { margin-block-start: 36px; color: var(--muted); font-size: .9rem; }
 .unavailable-dish { padding: 9px 13px; margin-block-end: 20px; border-inline-start: 3px solid var(--gold-dark); background: var(--cream); }
 .menu-empty { display: grid; justify-items: center; gap: 14px; padding-block: 56px; text-align: center; border-block: 1px solid var(--line); }

@@ -37,7 +37,7 @@ export const siteDestinations = {
   dish: { path: '/menu', label: { ar: 'طبق محدد', en: 'Specific Menu Item' } },
   reserve: { path: '/reservation', label: { ar: 'حجز طاولة', en: 'Table Reservations' } },
   campaign: { path: '/offers', label: { ar: 'صفحة الحملة', en: 'Campaign Landing Page' } },
-  rewards: { path: '/loyalty', label: { ar: 'مكافآت ميرمية', en: 'Maramia Rewards' } },
+  rewards: { path: '/loyalty', label: { ar: 'مكافآت ميرامية', en: 'Maramia Rewards' } },
   gifts: { path: '/gift-cards', label: { ar: 'بطاقات الهدايا', en: 'Gift Cards' } },
   restaurant: { path: '/uae', label: { ar: 'المطعم والجولة', en: 'Restaurant and Tour' } },
 } as const

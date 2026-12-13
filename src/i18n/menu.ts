@@ -1,7 +1,7 @@
 import type { Localized } from '../types'
 
 export const menuCopy = {
-  menuPageTitle: { ar: 'قائمة مرامية', en: 'The Maramia Menu' },
+  menuPageTitle: { ar: 'قائمة ميرامية', en: 'The Maramia Menu' },
   menuIntro: { ar: 'مقبلات للمشاركة، ومشاوي على الفحم، وأطباق فلسطينية تستحقّ أن نتمهّل عندها.', en: 'Mezze for the table, charcoal grills, and Palestinian dishes worth lingering over.' },
   browseMenu: { ar: 'تصفّح القائمة', en: 'Browse the Menu' },
   menuCategories: { ar: 'أقسام القائمة', en: 'Menu Categories' },
@@ -19,6 +19,9 @@ export const menuCopy = {
   noMenuMatches: { ar: 'لم نجد أصنافًا مطابقة', en: 'No menu items found' },
   noMenuMatchesHelp: { ar: 'جرّب اسم طبق أو مكوّن آخر، أو أعد ضبط الفلاتر.', en: 'Try a different dish or ingredient, or reset your filters.' },
   resultCount: { ar: 'عدد الأصناف', en: 'Menu items' },
+  menuPagination: { ar: 'صفحات القائمة', en: 'Menu Pages' },
+  menuPageNumber: { ar: 'الصفحة {page}', en: 'Page {page}' },
+  menuPageRange: { ar: 'عرض {start}–{end} من {total} صنفًا', en: 'Showing {start}–{end} of {total} items' },
   details: { ar: 'التفاصيل', en: 'View Details' },
   closeDish: { ar: 'إغلاق تفاصيل الطبق', en: 'Close Dish Details' },
   knownIngredients: { ar: 'المكوّنات المذكورة', en: 'Listed Ingredients' },

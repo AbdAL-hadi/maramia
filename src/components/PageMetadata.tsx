@@ -44,7 +44,7 @@ export function PageMetadata() {
   const slug = path === '/menu' ? new URLSearchParams(search).get('dish') : null
   const dish = slug ? menuCatalog.find((item) => item.available && item.slug === slug) : undefined
   const [titleKey, descriptionKey] = pageCopy(path)
-  const brand = language === 'ar' ? 'مرامية الإمارات' : 'Maramia UAE'
+  const brand = language === 'ar' ? 'ميرامية الإمارات' : 'Maramia UAE'
   const page = campaign?.name[language] ?? (language === 'ar' ? dish?.nameAr : dish?.nameEn) ?? t(titleKey)
   const title = path === '/' ? brand : `${page} | ${brand}`
   const description = campaign?.description[language] ?? (language === 'ar' ? dish?.descriptionAr : dish?.descriptionEn)
